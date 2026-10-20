@@ -1,0 +1,83 @@
+:root{
+    --dark_blue: rgb(14, 14, 96);
+    --light_blue: rgb(210, 229, 248);
+}
+
+body {
+  background-color: var(--light_blue);
+}
+
+h1 {
+  color: var(--light_blue);
+  font-family: verdana;
+  font-size: 150%;
+}
+
+h2 {
+  margin:2%;
+  margin-top: 10px;
+}
+p {
+  margin:2%;
+}
+
+div {
+    border-radius: 25px;
+}
+
+/* classes */
+.symbols {
+  display: flex;
+  gap: 16px;   /* adjust to taste */
+}
+
+.symbols img {
+  width: 100%;
+  height: 40px;
+  object-fit: contain;
+}
+
+.dashboard {
+  display: grid;
+  height: 100vh;
+  gap: 5px;
+  padding: 0px;
+  grid-template-columns: 1fr 1fr 1fr 1.2fr 48px;
+  grid-template-rows: auto 1fr 1fr;
+  grid-template-areas:
+    "header  header  header journal timeline"
+    "summary summary labs   journal timeline"
+    "hba1c   predict labs   journal timeline";
+}
+.header {
+  grid-area: header;
+  background-color: var(--dark_blue);
+  color: var(--light_blue);
+  display: flex;
+  justify-content: space-between; /* name left, icons right */
+  align-items: center;            /* same line, vertically centered */
+  padding: 0 20px;
+}
+.header h1 {
+  margin: 20px 0;
+}
+.summary  { grid-area: summary;
+            border: 2px solid var(--dark_blue);}
+.labs     { grid-area: labs;
+            border: 2px solid var(--dark_blue);}
+.labs table {
+  border: 2px solid var(--dark_blue);
+  border-collapse: collapse;
+}
+.labs th, .labs td {
+  border: 2px solid var(--dark_blue);
+  border-collapse: collapse;
+}
+.hba1c    { grid-area: hba1c;
+            border: 2px solid var(--dark_blue);}
+.predict  { grid-area: predict;
+            border: 2px solid var(--dark_blue);}
+.journal  { grid-area: journal; min-height: 0; overflow-y: auto; 
+            border: 2px solid var(--dark_blue);}
+.timeline { grid-area: timeline; 
+            border: 2px solid var(--dark_blue);}

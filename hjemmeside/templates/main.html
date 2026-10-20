@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Diabetes diagnostic tool</title>
+        <link rel="stylesheet" href="{{ url_for('static', path='css/styles.css') }}">
+    </head>
+    <body>
+        <div class="dashboard">
+            <div class="header">
+                <h1 style="margin: 20px;">{{patient["name"]}}: {{patient["cpr"]}}</h1>
+                <div class="symbols">
+                    <img src="{{ url_for('static', path='img/1.png') }}" alt="type">
+                    <img src="{{ url_for('static', path='img/heart.png') }}" alt="heart">
+                    <img src="{{ url_for('static', path='img/eye.png') }}" alt="eye">
+                    <img src="{{ url_for('static', path='img/foot.png') }}" alt="foot">
+                    <img src="{{ url_for('static', path='img/blood_vessel.png') }}" alt="blood_vessel">
+                    <img src="{{ url_for('static', path='img/kidney.png') }}" alt="kidney">
+                    <img src="{{ url_for('static', path='img/nervous_system.png') }}" alt="nervous_system">
+                </div>
+            </div>
+            <div class="summary">
+                <h2>Summary</h2>
+                <p>{{summary}}</p>
+            </div>
+            <div class="labs">
+                <h2>Labs</h2>
+                <table style="width: 96%; margin: 2%;">
+                {% for entry in labs %}
+                {% if labs %}
+                <tr>
+                    <td>
+                        {{entry['test']}}: {{entry['value']}} {{entry['unit']}} <br>
+                        Reference: {{labs[0]['reference']}}
+                    </td>
+                </tr>
+                {% endif %}
+                {% else %}
+                <tr>
+                    <td>
+                        Ingen labresultater
+                    </td>
+                </tr>
+                {% endfor%}
+                </table>
+            </div>
+            <div class="hba1c">
+                <h2>hba1c</h2>
+                <p><img src="{{hba1c}}" alt="hba1c plot" style="width: 100%;"></p>
+            </div>
+            <div class="predict">
+                <h2>Prediction</h2>
+                <p>{{prediction}}</p>
+            </div>
+            <div class="journal">
+                <h2>Journal</h2>
+                 {% for entry in journal %}
+                <div class="entry">
+                    <div class="entry-header">
+                        <strong>{{ entry["dato"] }}</strong> · {{ entry["type"] }}
+                    </div>
+                    <em>{{ entry["behandler"] }}</em>
+                    <p>{{ entry["tekst"] }}</p>
+
+                    {% if entry["værdier"] %}
+                    <ul class="values">
+                        {% for key, value in entry["værdier"].items() %}
+                        <li>{{ key }}: {{ value }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+                {% else %}
+                <p>No journal entries.</p>
+                {% endfor %}
+            </div>
+            <div class="timeline">
+                <h2>Timeline</h2>
+            </div>
+        </div>
+    </body>
+</html>
