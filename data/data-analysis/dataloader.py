@@ -15,7 +15,7 @@ features = {
 }
 
 stats = overview[list(features)].describe().T
-print(stats.round(1))  # check the numbers in the terminal
+print(stats.round(1))  
 
 for col, label in features.items():
     s = stats.loc[col]
