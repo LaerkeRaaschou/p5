@@ -1,57 +1,25 @@
-import json
-import os
-from torch.utils.data import Dataset, DataLoader
+import pandas as pd
+from pathlib import Path
 
+data_dir = Path(__file__).parent
+overview = pd.read_csv(data_dir / "cohort_overview.csv")
 
-class PatientDataset(Dataset):
-    def __init__(self, data_path):
-        self.patients = []
+features = {
+    "age_at_first_record": "Age at first record (years)",
+    "diabetes_duration_at_first_record_years": "Diabetes duration at first record (years)",
+    "years_of_followup": "Follow-up (years)",
+    "baseline_hba1c": "Baseline HbA1c (mmol/mol)",
+    "final_hba1c": "Final HbA1c (mmol/mol)",
+    "baseline_bmi": r"Baseline BMI (kg/m\textsuperscript{2})",
+    "final_bmi": r"Final BMI (kg/m\textsuperscript{2})",
+}
 
-        with open(data_path, 'r', encoding='utf-8') as file:
-            for line in file:
-                if line.strip():  # Skip empty lines
-                    patient = json.loads(line)
-                    self.patients.append(patient)
+stats = overview[list(features)].describe().T
+print(stats.round(1))  # check the numbers in the terminal
 
-        print(f"Patients loaded: {len(self.patients)}")
+for col, label in features.items():
+    s = stats.loc[col]
+    print(f"{label} & {s['mean']:.1f} & {s['std']:.1f} & {s['50%']:.1f} "
+          f"& {s['min']:g}--{s['max']:g} \\\\")
 
-
-    def __len__(self):
-        return len(self.patients)
-
-    def __getitem__(self, idx):
-        return self.patients[idx]
-
-
-def main():
-    data_path = "data\\data-analysis\\patients.jsonl"
-    print("Current working directory:", os.getcwd())
-    print("File path:", os.path.abspath(data_path))
-    print("File exists:", os.path.exists(data_path))
-
-    dataset = PatientDataset(data_path)
-    dataloader = DataLoader(
-        dataset, 
-        batch_size=1, 
-        shuffle=False,
-        collate_fn=lambda batch: batch  # Use a simple collate function that returns the batch as is
-        )
-
-    print(f"Total number of patients: {len(dataset)}")
-
-    total_entries = 0
-
-    for batch in dataloader:
-        patient = batch[0]  
-        total_entries += len(patient['journal'])
-
-    print(f"Total number of journal entries across all patients: {total_entries}")
-
-if __name__ == "__main__":
-        main()  
-
-
-
-
-
-
+    
