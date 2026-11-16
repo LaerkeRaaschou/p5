@@ -137,7 +137,7 @@ Svar som JSON:
 
 
 def call_llm(prompt: str) -> dict:
-    # TODO: replace with the Qwen call (e.g. Ollama / vLLM / transformers).
+    # TODO: replace with the Qwen call 
     return {"vurdering": "ikke_dækket", "begrundelse": "LLM not connected yet", "kilder": []}
 
 
