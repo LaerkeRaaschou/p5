@@ -1,9 +1,16 @@
-:root{
-    --dark_blue: rgb(14, 14, 96);
-    --light_blue: rgb(210, 229, 248);
+:root {
+  --dark_blue: rgb(14, 14, 96);
+  --light_blue: rgb(210, 229, 248);
+  --text: #111827;
+  --muted: #6b7280;
+  --border: #d1d5db;
+  --ok: #2e9e5b;
+  --bad: #d64545;
+  --missing: #7c4dbd;
 }
 
 body {
+  margin: 0;                       /* default 8px margin + 100vh grid caused page scroll */
   background-color: var(--light_blue);
 }
 
@@ -14,21 +21,22 @@ h1 {
 }
 
 h2 {
-  margin:2%;
+  margin: 2%;
   margin-top: 10px;
 }
+
 p {
-  margin:2%;
+  margin: 2%;
 }
 
 div {
-    border-radius: 25px;
+  border-radius: 25px;
 }
 
-/* classes */
+/* ---------- Header ---------- */
 .symbols {
   display: flex;
-  gap: 16px;   /* adjust to taste */
+  gap: 16px;
 }
 
 .symbols img {
@@ -37,11 +45,12 @@ div {
   object-fit: contain;
 }
 
+/* ---------- Layout ---------- */
 .dashboard {
   display: grid;
   height: 100vh;
   gap: 5px;
-  padding: 0px;
+  padding: 0;
   grid-template-columns: 1fr 1fr 1fr 1.2fr 48px;
   grid-template-rows: auto 1fr 1fr;
   grid-template-areas:
@@ -49,35 +58,107 @@ div {
     "summary summary labs   journal timeline"
     "hba1c   predict labs   journal timeline";
 }
+
 .header {
   grid-area: header;
   background-color: var(--dark_blue);
   color: var(--light_blue);
   display: flex;
-  justify-content: space-between; /* name left, icons right */
-  align-items: center;            /* same line, vertically centered */
+  justify-content: space-between;
+  align-items: center;
   padding: 0 20px;
 }
-.header h1 {
-  margin: 20px 0;
-}
-.summary  { grid-area: summary;
-            border: 2px solid var(--dark_blue);}
-.labs     { grid-area: labs;
-            border: 2px solid var(--dark_blue);}
-.labs table {
+.header h1 { margin: 20px 0; }
+
+.summary, .labs, .hba1c, .predict, .journal, .timeline {
   border: 2px solid var(--dark_blue);
-  border-collapse: collapse;
+  min-width: 0;
+  min-height: 0;                   /* lets 1fr rows shrink so overflow-y can scroll */
 }
-.labs th, .labs td {
+
+.summary  { grid-area: summary;  overflow-y: auto; }
+.labs     { grid-area: labs;     overflow-y: auto; }
+.hba1c    { grid-area: hba1c;    overflow: hidden; display: flex; flex-direction: column; }
+.predict  { grid-area: predict;  overflow-y: auto; }
+.journal  { grid-area: journal;  overflow-y: auto; }
+.timeline { grid-area: timeline; }
+
+.hba1c img {
+  width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* ---------- Labs panel ---------- */
+.labs-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.lab-nav { display: flex; align-items: center; gap: 6px; margin-right: 2%; }
+.lab-nav form { margin: 0; }
+.lab-nav select { padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; font: inherit; }
+.lab-nav-btn {
+  display: inline-block; padding: 3px 10px; border: 1px solid var(--border); border-radius: 6px;
+  text-decoration: none; color: var(--dark_blue); background: #fff;
+}
+.lab-nav-btn.disabled { color: #c4c8cf; cursor: default; }
+
+.lab-table {
+  width: 96%; margin: 0 2%;
+  table-layout: fixed;
+  border: none;
+  border-collapse: separate; border-spacing: 0 4px;
+}
+.lab-table col.c-test { width: 42%; }
+.lab-table td { border: none; padding: 6px 10px; vertical-align: middle; overflow-wrap: anywhere; }
+
+.lab-row { cursor: pointer; }
+.lab-row:hover td, .lab-row:focus td { filter: brightness(0.96); }
+.lab-row:focus { outline: none; }
+.lab-row:focus-visible td { box-shadow: inset 0 0 0 2px var(--dark_blue); }
+.lab-row td:first-child { border-radius: 4px 0 0 4px; }
+.lab-row td:last-child  { border-radius: 0 4px 4px 0; }
+
+.lab-test { font-weight: 600; }
+.lab-ref  { display: block; color: var(--muted); font-size: 0.85em; }
+.lab-flag { font-weight: 700; }
+.lab-date { color: var(--muted); font-size: 0.85em; }
+.lab-note { color: var(--muted); font-size: 0.8em; }
+
+.lab-in-range  td { background: #e7f6ec; }
+.lab-out-range td { background: #fdecec; }
+.lab-missing   td { background: #f1eafb; }
+
+.lab-legend { margin: 4px 2% 2%; font-size: 0.85em; color: #374151; line-height: 1.6; }
+.lab-legend span.item { white-space: nowrap; margin-right: 12px; }
+.lab-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
+.lab-swatch.lab-in-range  { background: var(--ok); }
+.lab-swatch.lab-out-range { background: var(--bad); }
+.lab-swatch.lab-missing   { background: var(--missing); }
+
+/* ---------- Lab history popup ---------- */
+.lab-modal {
+  position: fixed; inset: 0; display: flex;
+  align-items: center; justify-content: center; z-index: 1000; padding: 20px;
+  border-radius: 0;
+}
+.lab-modal-box {
+  background: var(--light_blue);
   border: 2px solid var(--dark_blue);
-  border-collapse: collapse;
+  border-radius: 25px;
+  width: min(760px, 100%); max-height: 90vh; overflow-y: auto;
+  padding: 16px 24px 20px;
 }
-.hba1c    { grid-area: hba1c;
-            border: 2px solid var(--dark_blue);}
-.predict  { grid-area: predict;
-            border: 2px solid var(--dark_blue);}
-.journal  { grid-area: journal; min-height: 0; overflow-y: auto; 
-            border: 2px solid var(--dark_blue);}
-.timeline { grid-area: timeline; 
-            border: 2px solid var(--dark_blue);}
+.lab-modal-head { display: flex; justify-content: space-between; align-items: baseline; border-radius: 0; }
+.lab-modal-head h3 { margin: 0; font-size: 1.5em; color: #000; }
+.lab-modal-sub { color: #000; font-size: 0.9em; margin: 4px 0 8px; border-radius: 0; }
+.lab-modal-close { font-size: 1.6em; line-height: 1; text-decoration: none; color: var(--dark_blue); }
+.lab-chart { width: 100%; display: block; }
+
+.lab-hist-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.9em; }
+.lab-hist-table th, .lab-hist-table td {
+  border: none; border-bottom: 1px solid rgba(14, 14, 96, 0.2);
+  padding: 4px 8px; text-align: left;
+}
+.lab-hist-table th { color: #000; }
+.lab-hist-table tr.sel td { font-weight: 700; }
+
+.st-normal { color: var(--muted); }
+.st-high, .st-low, .st-unknown { color: var(--bad); }

@@ -7,7 +7,7 @@
     <body>
         <div class="dashboard">
             <div class="header">
-                <h1 style="margin: 20px;">{{patient["name"]}}: {{patient["cpr"]}}</h1>
+                <h1>{{patient["name"]}}: {{patient["cpr"]}}</h1>
                 <div class="symbols">
                     <img src="{{ url_for('static', path='img/1.png') }}" alt="type">
                     <img src="{{ url_for('static', path='img/heart.png') }}" alt="heart">
@@ -23,29 +23,72 @@
                 <p>{{summary}}</p>
             </div>
             <div class="labs">
-                <h2>Labs</h2>
-                <table style="width: 96%; margin: 2%;">
-                {% for entry in labs %}
-                {% if labs %}
-                <tr>
-                    <td>
-                        {{entry['test']}}: {{entry['value']}} {{entry['unit']}} <br>
-                        Reference: {{labs[0]['reference']}}
+                <div class="labs-header">
+                    <h2>Labs</h2>
+                    {% if labs.dates %}
+                    <div class="lab-nav">
+                        {% if labs.older %}
+                        <a class="lab-nav-btn" href="?lab_date={{ labs.older }}" title="Older results">&larr;</a>
+                        {% else %}
+                        <span class="lab-nav-btn disabled">&larr;</span>
+                        {% endif %}
+
+                        <form method="get">
+                            <select name="lab_date" onchange="this.form.submit()">
+                                {% for d in labs.dates %}
+                                <option value="{{ d }}" {% if d == labs.selected %}selected{% endif %}>
+                                    {{ d }}{% if loop.first %} (newest){% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </form>
+
+                        {% if labs.newer %}
+                        <a class="lab-nav-btn" href="?lab_date={{ labs.newer }}" title="Newer results">&rarr;</a>
+                        {% else %}
+                        <span class="lab-nav-btn disabled">&rarr;</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <table class="lab-table">
+                    <colgroup><col class="c-test"><col></colgroup>
+                {% for row in labs.rows %}
+                <tr class="lab-row lab-{{ row.color }}"
+                    onclick="location.href='?lab_date={{ labs.selected }}&test={{ row.test }}'"
+                    title="Show history for {{ row.test | replace('_', ' ') }}">
+                    <td class="lab-test">{{ row.test | replace("_", " ") }}</td>
+                    <td class="lab-value">
+                        {% if row.display_value is not none %}
+                            {{ row.display_value }} {{ row.unit }}
+                            {% if row.flag %}<span class="lab-flag">{{ row.flag }}</span>{% endif %}
+                            {% if row.from_older %}<span class="lab-date">({{ row.date }})</span>{% endif %}
+                        {% else %}
+                            <span class="lab-date">no result</span>
+                        {% endif %}
+                        <span class="lab-ref">Ref: {{ row.reference }} {{ row.ref_unit }}</span>
+                        {% if row.note %}<div class="lab-note">{{ row.note }}</div>{% endif %}
                     </td>
                 </tr>
-                {% endif %}
                 {% else %}
                 <tr>
-                    <td>
-                        Ingen labresultater
-                    </td>
+                    <td colspan="2">Ingen labresultater</td>
                 </tr>
-                {% endfor%}
+                {% endfor %}
                 </table>
+
+                {% if labs.rows %}
+                <div class="lab-legend">
+                    <span class="item"><span class="lab-swatch lab-in-range"></span>Within reference</span>
+                    <span class="item"><span class="lab-swatch lab-out-range"></span>Outside reference</span>
+                    <span class="item"><span class="lab-swatch lab-missing"></span>Not measured on {{ labs.selected }}</span>
+                </div>
+                {% endif %}
             </div>
             <div class="hba1c">
                 <h2>hba1c</h2>
-                <p><img src="{{hba1c}}" alt="hba1c plot" style="width: 100%;"></p>
+                <p><img src="{{hba1c}}" alt="hba1c plot"></p>
             </div>
             <div class="predict">
                 <h2>Prediction</h2>
@@ -77,5 +120,33 @@
                 <h2>Timeline</h2>
             </div>
         </div>
+        <!-- Lab history popup: shown when the URL has ?test=... -->
+        {% if history %}
+        <div class="lab-modal">
+            <div class="lab-modal-box">
+                <div class="lab-modal-head">
+                    <h3>{{ test | replace("_", " ") }}</h3>
+                    <a class="lab-modal-close" href="?lab_date={{ labs.selected }}">&times;</a>
+                </div>
+                <div class="lab-modal-sub">
+                    Reference: {{ history.reference }} {{ history.unit }} · {{ history.points | length }} measurement(s)
+                </div>
+                <img class="lab-chart" src="/lab_plot/{{ test }}?selected={{ labs.selected }}"
+                     alt="{{ test }} history">
+                <table class="lab-hist-table">
+                    <tr><th>Date</th><th>Value</th><th>Status</th></tr>
+                    {% for p in history.points | reverse %}
+                    <tr {% if p.date == labs.selected %}class="sel"{% endif %}>
+                        <td>{{ p.date }}</td>
+                        <td>{{ p.raw }} {{ history.unit }}</td>
+                        <td class="st-{{ p.status }}">
+                            {{ {"normal": "Normal", "high": "High ↑", "low": "Low ↓"}.get(p.status, "Not evaluated") }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+        {% endif %}
     </body>
 </html>
