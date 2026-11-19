@@ -218,10 +218,7 @@ def build_records(sections, url, doc_id, doc_title):
         for part, blocks in enumerate(pieces):
             body = "\n\n".join(b["text"] for b in blocks).strip()
             images = s["images"] if part == 0 else []
-            if len(body) < MIN_CHARS:
-                # heading-only / tiny section: pass its images on to the next chunk
-                pending_images += images
-                continue
+            
             images, pending_images = pending_images + images, []
 
             records.append({
