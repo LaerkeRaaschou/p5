@@ -1,0 +1,18 @@
+# scraper
+requests
+beautifulsoup4
+lxml
+
+# BM25 retrieval
+bm25s
+PyStemmer
+
+# vector database + embedder
+chromadb
+sentence-transformers
+
+# Qwen inference
+torch
+transformers
+accelerate
+
