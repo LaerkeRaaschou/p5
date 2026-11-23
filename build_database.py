@@ -284,7 +284,7 @@ def print_hits(hits, chars=200):
 # ---------- run directly ----------
 
 if __name__ == "__main__":
-    #build_all()                 # run after re-scraping
+    build_all()                 # run after re-scraping
     #build_db("td2")             # or rebuild just one
 
     print_hits(search("td1", "hvordan behandles ketoacidose?"))
