@@ -6,10 +6,13 @@ from __future__ import annotations  # so we can write "str | None" on older Pyth
 
 import json
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import 
+from string import Template
 
 import bm25s
 import Stemmer
+
+import prompts
 
 STEMMER = Stemmer.Stemmer("danish")
 STOPWORDS = "da"  # bm25s' built-in Danish stopword list (from NLTK)
@@ -97,23 +100,19 @@ def build_query(item: Item) -> str:
 
 
 def build_prompt(item: Item, hits: list) -> str:
-    excerpts = ""
-    for chunk, score in hits:
-        excerpts += f"[{chunk.id}]\n{chunk.text}\n\n"
+    excerpts = "".join(
+        Template(prompts.EXCERPT).substitute(chunk_id=chunk.id, chunk_text=chunk.text)
+        for chunk, score in hits
+    )
+    return Template(prompts.CHECK_ITEM).substitute(
+        kind=item.kind,
+        name=item.name,
+        start=item.start,
+        stop=item.stop,
+        reason_stop=item.reason_stop,
+        excerpts=excerpts,
+    )
 
-    return f"""Du er et støtteværktøj, ikke en beslutningstager.
-Vurder om følgende element fra journalen stemmer overens med retningslinjerne.
-Brug KUN de givne uddrag. Hvis uddragene ikke dækker elementet, svar "ikke_dækket".
-
-Element: {item.kind} = {item.name}
-Start: {item.start} | Stop: {item.stop} | Årsag til stop: {item.reason_stop}
-
-Uddrag fra retningslinjer:
-{excerpts}
-Svar som JSON:
-{{"vurdering": "i_overensstemmelse" | "afvigelse" | "ikke_dækket",
-  "begrundelse": "...",
-  "kilder": ["chunk-id", ...]}}"""
 
 
 def call_llm(prompt: str) -> dict:
@@ -182,29 +181,3 @@ if __name__ == "__main__":
     if TEST_CASES:
         print(f"\nRecall@3: {recall_at_k(indices, TEST_CASES):.2f}")
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-#Advanved RAG: laver mere strukturerede og semantisk meningsfulde datarepræsentationer,
-# fremfor at bruge chunk metoden. Sliding windows tillader at overlappende chunks, 
-# kan bibeholde context, og sikre at information der strækker sig over flere chunks
-# ikke går tabt. 
-
-
-
-
-#Jeg skal lave RAG. opsæt hydra fil måske, hvis det giver mening. Find ud af med stoyan om jeg eller han laver embedderen
-#opsæt om vi skal have top-k retrieval eller om vi kan have et threshold med similarity score.
-#RAG skal kunne håndtere forskellige typer af queries fra LLM, og returnere relevante informationer fra vector databasen.
-#Jeg skal lave RAG som om Stoyan har lavet corpus
-#Dokumenter implementeringen i implementeringsafsnittet
