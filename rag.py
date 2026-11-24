@@ -6,7 +6,7 @@ from __future__ import annotations  # so we can write "str | None" on older Pyth
 
 import json
 from dataclasses import dataclass
-from pathlib import 
+from pathlib import Path
 from string import Template
 
 import bm25s
@@ -14,8 +14,12 @@ import Stemmer
 
 import prompts
 
+from inference import load_llm, request_llm
+
 STEMMER = Stemmer.Stemmer("danish")
 STOPWORDS = "da"  # bm25s' built-in Danish stopword list (from NLTK)
+
+_llm = None
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -116,9 +120,13 @@ def build_prompt(item: Item, hits: list) -> str:
 
 
 def call_llm(prompt: str) -> dict:
-    # TODO: replace with the Qwen call 
-    return {"vurdering": "ikke_dækket", "begrundelse": "LLM not connected yet", "kilder": []}
-
+    global _llm
+    if _llm is None:
+        _llm = load_llm("Qwen/Qwen3.5-9B")
+    tokenizer, model = _llm
+    _llm = (tokenizer, model) 
+    answer = request_llm(model, tokenizer, prompt)
+    return json.loads(answer)
 
 
 
