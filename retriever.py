@@ -1,0 +1,177 @@
+
+from __future__ import annotations
+from rag import *
+from pathlib import Path
+import os
+import json
+from dataclasses import dataclass
+
+import bm25s
+import Stemmer
+import chromadb
+from chromadb.utils import embedding_functions
+from functools import lru_cache
+
+def hybrid_retreival():
+    return
+
+# Indices and inverted indices
+
+@dataclass
+class Chunk:
+    id: str
+    text: str
+    url: str
+
+class BM25():
+    def __init__(self, path, normalizer, stopwords):
+        self.base_dir = path
+        self.normalizer = normalizer
+        self.stopwords = stopwords
+        self.chunks = self.load_chunks()
+
+        if os.path.exists(self.base_dir / "bm25s_index"):
+            self.retriever = self.load_idx()
+        else:
+            self.retriever = self.create_idx()
+
+    def load_chunks(self) -> list[Chunk]:
+        chunks = []
+        with open(self.base_dir / "chunks.jsonl", encoding="utf-8") as f:
+            for line in f:
+                if line.strip() == "":
+                    continue
+                data = json.loads(line)
+                chunks.append(Chunk(data["id"], data["text"], data["metadata"]["source"]))
+        return chunks
+
+    def tokenize(self, texts: list[str], return_ids=True):
+        return bm25s.tokenize(texts, stopwords=self.stopwords, stemmer=self.normalizer, return_ids=return_ids, show_progress=False)
+
+    def build_indices(self) -> bm25s.BM25:
+        retriever = bm25s.BM25()
+        corpus = self.tokenize([c.text for c in self.chunks])
+        retriever.index(corpus, show_progress=True)
+        return retriever, corpus
+
+    def save_idx(self, retriever: bm25s.BM25):
+        # Saves the sparse matrix, the vocab, params and the corpus
+        retriever.save(self.base_dir / "bm25s_index")
+
+    def load_idx(self):
+            return bm25s.BM25.load(self.base_dir / "bm25s_index")
+
+    def create_idx(self):
+        retriever, corpus = self.build_indices()
+        self.save_idx(retriever)
+        return self.load_idx()
+
+    def search(self, query: str, k=5):
+        q = self.tokenize([query], return_ids=False)             # strings -> mapped via the index's vocab
+        doc_ids, scores = self.retriever.retrieve(q, k=k, show_progress=False)
+        return [(self.chunks[i], float(s)) for i, s in zip(doc_ids[0], scores[0])]
+
+
+class Dense_embed():
+    def __init__(self, path, model, rebuild=False) -> None:
+        self.base_dir = Path(path)
+        self.name = self.base_dir.name
+        self.chunks = self.load_chunks()
+        self.embedder = embedding_functions.SentenceTransformerEmbeddingFunction(model_name=model)
+        self.client = chromadb.PersistentClient(path=str(self.base_dir / "chroma"))
+
+        col = None if rebuild else self.load_db()
+        self.collection = col if col is not None else self.build_db()
+
+    def load_chunks(self) -> list[Chunk]:
+            chunks = []
+            with open(self.base_dir / "chunks.jsonl", encoding="utf-8") as f:
+                for line in f:
+                    if line.strip() == "":
+                        continue
+                    data = json.loads(line)
+                    chunks.append(Chunk(data["id"], data["text"], data["metadata"]["source"]))
+            return chunks
+    
+    def clean_meta(self, m):
+        """Chroma metadata: only str/int/float/bool, no None."""
+        out = {}
+        for k, v in m.items():
+            if v is None:
+                continue
+            if isinstance(v, (list, tuple)):
+                v = ",".join(map(str, v))
+            elif isinstance(v, dict):
+                v = json.dumps(v, ensure_ascii=False)
+            out[k] = v
+        return out
+
+    def load_db(self):
+        """Return the existing collection, or None if it's missing/empty."""
+        try:
+            col = self.client.get_collection(self.name, embedding_function=self.embedder)
+        except Exception:
+            return None
+        return col if col.count() > 0 else None
+
+    def build_db(self, batch_size=64):
+        """(Re)build the collection from chunks.jsonl; old collection is dropped first."""
+        try:
+            self.client.delete_collection(self.name)
+        except Exception:
+            pass  # did not exist yet
+
+        col = self.client.create_collection(
+            self.name,
+            embedding_function=self.embedder,
+            metadata={"hnsw:space": "cosine"},
+        )
+        for i in range(0, len(self.chunks), batch_size):
+            batch = self.chunks[i:i + batch_size]
+            col.add(
+                ids=[c.id for c in batch],                                  
+                documents=["passage: " + c.text for c in batch],            
+                metadatas=[{"source": c.url, "text": c.text} for c in batch],
+            )
+        print(f"{self.name}: {len(self.chunks)} chunks -> {self.base_dir / 'chroma'}")
+        return col
+
+    def search(self, query: str, k=5, where=None):
+        res = self.collection.query(
+            query_texts=["query: " + query],
+            n_results=k,
+            where=where,
+            include=["metadatas", "distances"],
+        )
+        return [
+            (Chunk(id_, m.get("text"), m.get("source")), 1 - dist)
+            for id_, m, dist in zip(res["ids"][0], res["metadatas"][0], res["distances"][0])
+        ]
+
+def retrieve(query, k, corpus_path, diabetes_type, normalizer, stopwords):
+    bm = BM25(corpus_path[diabetes_type], normalizer, stopwords)
+    dense = Dense_embed(corpus_path[diabetes_type], "intfloat/multilingual-e5-base")
+    results = []
+    results.extend(bm.search(query, k=k))
+    results.extend(dense.search(query, k=k))
+
+    return results
+
+
+def main():
+    # variables
+    base_dir = Path(__file__).resolve().parent
+    diabetes_type = "1"
+    corpus_path = {"1": base_dir / "db" / "td1",
+                   "2": base_dir / "db" / "td2",}
+    normalizer = Stemmer.Stemmer("danish")
+    stopwords = "da"  # bm25s' built-in Danish stopword list (from NLTK)
+
+    result = retrieve("Hvor ofte skal blodsukkeret måles?", 3, corpus_path, diabetes_type, normalizer, stopwords)
+    print(result)
+
+    
+    
+
+if __name__ == "__main__":
+    main()
