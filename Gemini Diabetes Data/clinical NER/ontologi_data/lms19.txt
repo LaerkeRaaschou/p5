@@ -1,0 +1,59 @@
+                                                                 
+AIMENAlmmed.endAlmen/intern medicin, endokrinologi               
+ANESTAn‘stesi  An‘stesi                                          
+BUNPPPsy,neu.p‘B›rne-/ungdomspsykiatri,neurologi,psykiatri,p‘diat
+BUPP B/u.ps,psyB›rne- og ungdomspsykiatri, psykiatri             
+BUPSPPsyk.,p‘d.B›rne- og ungdomspsykiatri, psykiatri, p‘diatri   
+BUPSYBarn/ung.pB›rne- og ungdomspsykiatri                        
+DEPLPder.pla.p‘Dermatologi, Plastikkirurgi, P‘diatri             
+DEREODer.Reu.OfDermatologi, Rheumatologi, Oftalmologi            
+DERHEDerm.reumaDermatologi, rheumatologi                         
+DERM Derm.Ven. Dermato-venerologi                                
+DERMADermatologDermatologi                                       
+DGAOFDe.Gas.OftDermatologi, Gastroenterologi, Oftalmologi        
+DNEPKDe.neu.pl.Dermatologi, neurologi, plastikkirurgi            
+DNOPUDeneofplurDerm.venerolo,Neurolo,Oftalmolo,Plastikkir,Urologi
+DPEALDe.p‘d.allDermatologi, p‘diatri, allergologi                
+DRHOPDeReH‘OnP‘Dermatologi,reumatologi,h‘matologi,onkologi,p‘diat
+DVGHRD-v,G+h,ReDermato-venero-,Gastroentero-&hepatol-,Reumatologi
+DVNOPDeneuoftplDerm.-venerologi,neurologi,oftalmologi,plastikkir.
+EGRIMEn.ge.r.imEndokrinologi,geriatri,reumatologi,intern medicin 
+ENDOKEndokrin. Endokrinologi                                     
+ENGEREnd.ge.reuEndokrinologi, geriatri, rheumatologi             
+GAENTGastroenteGastroenterologi                                  
+GAHKIGast+he,KiGastroenterologi og hepatologi, Kirurgi           
+GAHREGas+he,ReuGastroenterologi og hepatologi, Reumatologi       
+GEPSNGer.ps.ne.Geriatri, psykiatri, neurologi                    
+GHKLNGa+heCaLuNGastroent.+ hepato.,Kardiologi,Lungemed.,Nefrologi
+GYNOBGyn.obstr.Gyn‘kologi/obstetrik                              
+INFEMinfekm.kmbInfektionsmedicin, Klinisk mikrobiologi           
+INLUPinf.lun.p‘Infektionssygdomme, Lungesygdomme, P‘diatri       
+INMEDInt. med. Intern medicin                                    
+KAEIMKar.end.imKardiologi, Endokrinologi, Intern medicin, Endokri
+KAENNKar.End.NeKardiologi, Endokrinologi, Neurologi              
+KARD KardiologiKardiologi                                        
+KARENkard.endo.Kardiologi, Endokrinologi                         
+LUNGSLungesygd.Lungesygdomme                                     
+MEDENMed.endok.Intern medicin, endokrinologi                     
+MEDH’Med.h‘mat.Intern medicin, h‘matologi                        
+MEDHEMed.hepat.Intern medicin, hepatologi                        
+MEDRHMed.Rheum.Intern medicin, rheumatologi                      
+NEFKANefr.kard.Nefrologi, kardiologi                             
+NEFPENefr.p‘d. Nefrologi, p‘diatri                               
+NEFR Nefrologi Nefrologi                                         
+NEUPENeur.,p‘d.Neurologi, p‘diatri                               
+NEUPSNeur.psyk.Neurologi, psykiatri                              
+NEUR Neurologi Neurologi                                         
+OFNEUOftal.neurOftalmologi, neurologi                            
+OFPAEOftal.P‘diOftalmologi, P‘diatri                             
+OFTALOftalmol. Oftalmologi                                       
+ONKO Onkologi  Onkologi                                          
+ORTOPOrtop‘dkirOrtop‘dkirurgi                                    
+ORTURortp‘.urolOrtop‘dkirurgi, Urologi                           
+PAED P‘diatri  P‘diatri                                          
+PEMEDP‘d. med. P‘diatri, intern medicin                          
+PLKI PlastikkirPlastikkirurgi                                    
+PSYK Psykiatri Psykiatri                                         
+RHEUMRheumatol.Rheumatologi                                      
+THORAthoraxkiruthoraxkirurgi                                     
+UROLOurologi   Urologi                                           
