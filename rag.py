@@ -2,15 +2,14 @@
 #Naive RAG: først index relevant data, hent information baseret på user-queries,
 # og generer svar baseret på den indhentede information.
 
-from __future__ import annotations  # so we can write "str | None" on older Python versions
-
 import json
-from dataclasses import dataclass
+import re
 from pathlib import Path
 from string import Template
 
 import bm25s
 import Stemmer
+from typer import prompt
 
 import prompts
 
@@ -19,8 +18,6 @@ from inference import load_llm, request_llm
 STEMMER = Stemmer.Stemmer("danish")
 STOPWORDS = "da"  # bm25s' built-in Danish stopword list (from NLTK)
 
-_llm = None
-
 
 BASE_DIR = Path(__file__).resolve().parent
 CORPUS_FILES = {
@@ -28,164 +25,181 @@ CORPUS_FILES = {
     "2": BASE_DIR / "db" / "td2" / "chunks.jsonl",
 }
 
+PATIENTS_FILE = BASE_DIR / "data" / "data-analysis" / "patients.jsonl"
 
-@dataclass
-class Chunk:
-    id: str
-    text: str
-    url: str
+DTYPE = {"T1D": "1", "T2D": "2"}
+
+_llm = None
 
 
-def load_chunks(path: Path) -> list[Chunk]:
-    chunks = []
+def load_jsonl(path):
+    rows = []
     with open(path, encoding="utf-8") as f:
         for line in f:
-            if line.strip() == "":
-                continue
-            data = json.loads(line)
-            chunks.append(Chunk(data["id"], data["text"], data["metadata"]["source"]))
-    return chunks
+            if line.strip():
+                rows.append(json.loads(line))
+    return rows
 
 
 # lowercase, split into words, remove stopwords, stem
-def tokenize(texts: list[str]):
+def tokenize(texts):
     return bm25s.tokenize(texts, stopwords=STOPWORDS, stemmer=STEMMER, show_progress=False)
 
 
 
 # Guideline index — one BM25 index per diabetes type ("Select corpus")
 
-def build_indices(files: dict) -> dict:
+def build_indices():
     indices = {}
-    for dtype, path in files.items():
-        chunks = load_chunks(path)
+    for dtype, path in CORPUS_FILES.items():
+        chunks = load_jsonl(path)
+        texts = []
+        for chunk in chunks:
+            texts.append(chunk["text"])
+
         retriever = bm25s.BM25()
-        retriever.index(tokenize([c.text for c in chunks]), show_progress=False)
+        retriever.index(tokenize(texts), show_progress=False)
         indices[dtype] = (retriever, chunks)
     return indices
 
 
 
-
-def retrieve(indices: dict, query: str, dtype: str, k: int = 3) -> list:
+def retrieve(indices, query, dtype, k=3):
     retriever, chunks = indices[dtype]
     k = min(k, len(chunks))  # bm25s gives an error if k is larger than the number of chunks
 
+
     ids, scores = retriever.retrieve(tokenize([query]), k=k, show_progress=False)
+   
     # one row per query -> we only sent one query, so take row 0
     hits = []
-    for i, score in zip(ids[0], scores[0]):
+    for i, score in zip(ids[0], scores[0]): # row 0 = our single query
         if score > 0:                   # 0 = no words in common with the query
             hits.append((chunks[i], float(score)))
     return hits
 
 
+# Query builder 
 
-# Query builder — one query per extracted item
-
-@dataclass
-class Item:
-    kind: str                       # "medication" or "comorbidity"
-    name: str                       # drug name or diagnosis
-    start: str | None = None
-    stop: str | None = None
-    reason_stop: str | None = None
-    note_ref: str = ""              # reference to the note in the record
+def extract(note):
+    text = note["text"]
+    treatment = text.partition("Aktuel behandling:")[2].split("\n\n")[0].strip()
+    hba1c = re.findall(r"HbA1c\D*?(\d+(?:,\d+)?)", text)
+    return treatment, hba1c
 
 
-def build_query(item: Item) -> str:
-    query = item.name
-    if item.kind == "medication" and item.reason_stop:
-        query += f" {item.reason_stop}"
-    return query
+def build_queries(treatment, hba1c):
+    queries = {}
+    if treatment:
+        queries["behandling"] = re.sub(r"\b\d+(?:[.,]\d+)?\b", " ", treatment)  # numbers are noise
+    if hba1c:
+        queries["hba1c"] = "HbA1c behandlingsmål"
+    return queries
+
+
+def retrieve_for_note(indices, treatment, hba1c, dtype, k=3):
+    hits = []
+    seen = set()
+    for query in build_queries(treatment, hba1c).values():
+        for chunk, score in retrieve(indices, query, dtype, k):
+            if chunk["id"] not in seen:  # skip chunks we already have
+                seen.add(chunk["id"])
+                hits.append((chunk, score))
+    return hits
+
+
 
 
 # Assessment — prompt for Qwen
+def build_prompt(treatment, hba1c, hits):
+    excerpts = ""
+    for chunk, score in hits:
+        excerpts += Template(prompts.EXCERPT).substitute(chunk_id=chunk["id"], chunk_text=chunk["text"])
 
-
-def build_prompt(item: Item, hits: list) -> str:
-    excerpts = "".join(
-        Template(prompts.EXCERPT).substitute(chunk_id=chunk.id, chunk_text=chunk.text)
-        for chunk, score in hits
-    )
-    return Template(prompts.CHECK_ITEM).substitute(
-        kind=item.kind,
-        name=item.name,
-        start=item.start,
-        stop=item.stop,
-        reason_stop=item.reason_stop,
+    return Template(prompts.CHECK_NOTE).substitute(
+        treatment=treatment or "ikke angivet",
+        hba1c=", ".join(hba1c) or "ikke angivet",
         excerpts=excerpts,
     )
 
 
 
-def call_llm(prompt: str) -> dict:
+def call_llm(prompt):
     global _llm
     if _llm is None:
         _llm = load_llm("Qwen/Qwen3.5-9B")
     tokenizer, model = _llm
-    _llm = (tokenizer, model) 
     answer = request_llm(model, tokenizer, prompt)
-    return json.loads(answer)
+
+    answer = answer.split("</think>")[-1]  
+    start = answer.find("{")
+    end = answer.rfind("}")
+    if start == -1 or end == -1:
+        return {"vurdering": "fejl", "begrundelse": "LLM svarede ikke med JSON", "rå_svar": answer}
+    return json.loads(answer[start:end + 1])
 
 
 
-def check_item(indices: dict, item: Item, dtype: str, k: int = 3) -> dict:
-    hits = retrieve(indices, build_query(item), dtype, k)
+def check_note(indices, note, dtype):
+    treatment, hba1c = extract(note)
+    hits = retrieve_for_note(indices, treatment, hba1c, dtype)
 
     if hits:
-        result = call_llm(build_prompt(item, hits))
+        result = call_llm(build_prompt(treatment, hba1c, hits))
     else:
-        # nothing retrieved -> no reason to ask the LLM
         result = {"vurdering": "ikke_dækket", "begrundelse": "Ingen relevante uddrag fundet", "kilder": []}
 
-    return {
-        "item": item.name,
-        "note_ref": item.note_ref,
-        "retrieved": [(chunk.id, round(score, 2), chunk.url) for chunk, score in hits],
-        **result,
-    }
+    result["note"] = f'{note["note_id"]} ({note["date"]})'
+    result["hba1c"] = hba1c
+    result["retrieved"] = [chunk["id"] for chunk, score in hits]
+    return result
 
+
+TEST_CASES = [
+    ("HbA1c behandlingsmål", "1", {"dm1-007"}),
+    ]
 
 
 # Retrieval evaluation
 
-def recall_at_k(indices: dict, cases: list, k: int = 3) -> float:
-    # cases = list of (item, diabetes_type, set of correct chunk ids)
+def hitrate_at_k(indices, k=3):
     found = 0
-    for item, dtype, relevant_ids in cases:
-        retrieved_ids = {chunk.id for chunk, score in retrieve(indices, build_query(item), dtype, k)}
-        if retrieved_ids & relevant_ids:    # at least one correct chunk in the top k
-            found += 1
-    return found / len(cases)
+    for query, dtype, correct_ids in TEST_CASES:
+        for chunk, score in retrieve(indices, query, dtype, k):
+            if chunk["id"] in correct_ids:
+                found += 1
+                break  # one correct chunk is enough
+    return found / len(TEST_CASES)
 
-
-
-# Fake journal items: (item, diabetes type)
-EXAMPLE_ITEMS = [
-    # type 2
-    (Item("medication", "metformin", start="2019-04", stop="2024-03",
-          reason_stop="nedsat nyrefunktion eGFR 28", note_ref="note_2024-03-12"), "2"),
-    (Item("medication", "empagliflozin", start="2022-09", note_ref="note_2022-09-20"), "2"),
-    (Item("medication", "statin", start="2020-06", note_ref="note_2020-06-01"), "2"),
-    (Item("comorbidity", "hjertesvigt", note_ref="note_2023-01-05"), "2"),
-    (Item("comorbidity", "albuminuri", note_ref="note_2023-08-14"), "2"),
-    # type 1
-    (Item("medication", "insulinpumpe", start="2021-02", note_ref="note_2021-02-10"), "1"),
-    (Item("comorbidity", "diabetisk ketoacidose", note_ref="note_2022-11-30"), "1"),
-    (Item("comorbidity", "svær hypoglykæmi", note_ref="note_2024-05-02"), "1"),
-]
-
-TEST_CASES = []
 
 
 if __name__ == "__main__":
-    indices = build_indices(CORPUS_FILES)
+    indices = build_indices()
+    patients = load_jsonl(PATIENTS_FILE)
 
-    for item, dtype in EXAMPLE_ITEMS:
-        # ensure_ascii=False makes æ, ø and å print correctly
-        print(json.dumps(check_item(indices, item, dtype), ensure_ascii=False, indent=2))
+    USE_LLM = False  # set to False to just retrieve relevant guideline chunks
 
-    if TEST_CASES:
-        print(f"\nRecall@3: {recall_at_k(indices, TEST_CASES):.2f}")
+    patient = patients[0]
+    dtype = DTYPE[patient["diabetes_type"]]
+
+
+  # find the latest annual review
+    note = None
+    for n in patient["notes"]:
+        if n["is_annual_review"]:
+            note = n
+    if note is None:
+        raise SystemExit("Patienten har ingen årskontrol")
+
+    if USE_LLM:
+        print(json.dumps(check_note(indices, note, dtype), ensure_ascii=False, indent=2))
+    else:
+        treatment, hba1c = extract(note)
+        for label, query in build_queries(treatment, hba1c).items():
+            print(f"\n=== {label}: {query.strip()[:80]} ===")
+            for chunk, score in retrieve(indices, query, dtype, k=5):
+                print(f"\n[{score:.2f}] {chunk['id']}  {chunk['metadata']['source']}")
+                print(chunk["text"][:300])
+
+    print(f"\nHit rate@3: {hitrate_at_k(indices):.2f}")
 

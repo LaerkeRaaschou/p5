@@ -9,16 +9,17 @@ $chunk_text
 """
 
 # Assessment of one extracted item against the retrieved guideline chunks
-CHECK_ITEM = """Du er et støtteværktøj, ikke en beslutningstager.
-Vurder om følgende element fra journalen stemmer overens med retningslinjerne.
-Brug KUN de givne uddrag. Hvis uddragene ikke dækker elementet, svar "ikke_dækket".
+CHECK_NOTE = """Du er et støtteværktøj for læger. Sammenhold patientens aktuelle behandling og HbA1c 
+med uddragene fra retningslinjerne.
 
-Element: $kind = $name
-Start: $start | Stop: $stop | Årsag til stop: $reason_stop
+Aktuel behandling:
+$treatment
+
+HbA1c (mmol/mol): $hba1c
 
 Uddrag fra retningslinjer:
 $excerpts
-Svar som JSON:
-{"vurdering": "i_overensstemmelse" | "afvigelse" | "ikke_dækket",
-  "begrundelse": "...",
-  "kilder": ["chunk-id", ...]}"""
+
+Svar kun med JSON i dette format:
+{"vurdering": "i_overensstemmelse" | "afvigelse" | "ikke_dækket", "begrundelse": "...", "kilder": ["chunk_id", ...]}
+"""
