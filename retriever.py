@@ -11,11 +11,10 @@ import Stemmer
 import chromadb
 from chromadb.utils import embedding_functions
 from functools import lru_cache
+import numpy as np
+from collections import Counter
 
-def hybrid_retreival():
-    return
-
-# Indices and inverted indices
+from bm25s.stopwords import STOPWORDS_DANISH
 
 @dataclass
 class Chunk:
@@ -158,17 +157,45 @@ def retrieve(query, k, corpus_path, diabetes_type, normalizer, stopwords):
     return results
 
 
+## EXTRA: find if stopwords removes all needed ##
+
+def doc_freq(bm):
+    r = bm.retriever
+    df = np.diff(r.scores["indptr"])                  # number of chunks per token
+    id2tok = {i: t for t, i in r.vocab_dict.items()}
+    n = r.scores["num_docs"]
+    return sorted(((id2tok[i], int(d), d / n) for i, d in enumerate(df)),
+                  key=lambda x: -x[1])
+
+def top_words(bm, n=40):
+    tokens = bm.tokenize([c.text for c in bm.chunks], return_ids=False)
+    return Counter(t for doc in tokens for t in doc).most_common(n)
+
+
 def main():
     # variables
     base_dir = Path(__file__).resolve().parent
-    diabetes_type = "1"
+    diabetes_type = "2"
     corpus_path = {"1": base_dir / "db" / "td1",
                    "2": base_dir / "db" / "td2",}
     normalizer = Stemmer.Stemmer("danish")
     stopwords = "da"  # bm25s' built-in Danish stopword list (from NLTK)
+    print(STOPWORDS_DANISH)
+
+    return
 
     result = retrieve("Hvor ofte skal blodsukkeret måles?", 3, corpus_path, diabetes_type, normalizer, stopwords)
     print(result)
+
+    bm = BM25(corpus_path[diabetes_type], normalizer, stopwords)
+    
+    print("Most chunks:")
+    for tok, d, frac in doc_freq(bm)[:40]:
+        print(f"  {tok:20} {d:6}  {frac:.0%}")
+    
+    print("Most occurrences:")
+    for tok, count in top_words(bm, 40):
+        print(f"  {tok:20} {count:6}")
 
     
     
