@@ -182,8 +182,6 @@ def main():
     stopwords = "da"  # bm25s' built-in Danish stopword list (from NLTK)
     print(STOPWORDS_DANISH)
 
-    return
-
     result = retrieve("Hvor ofte skal blodsukkeret måles?", 3, corpus_path, diabetes_type, normalizer, stopwords)
     print(result)
 
