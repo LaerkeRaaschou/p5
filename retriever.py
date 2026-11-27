@@ -12,7 +12,7 @@ import chromadb
 from chromadb.utils import embedding_functions
 from functools import lru_cache
 import numpy as np
-from collections import Counter
+from collections import Counter, defaultdict
 
 from bm25s.stopwords import STOPWORDS_DANISH
 
@@ -147,14 +147,46 @@ class Dense_embed():
             for id_, m, dist in zip(res["ids"][0], res["metadatas"][0], res["distances"][0])
         ]
 
-def retrieve(query, k, corpus_path, diabetes_type, normalizer, stopwords):
+# Not coded self, taken from src="https://gist.github.com/srcecde/eec6c5dda268f9a58473e1c14735c7bb.js"
+def reciprocal_rank_fusion(*list_of_list_ranks_system, K=60):
+    """
+    Fuse rank from multiple IR systems using Reciprocal Rank Fusion.
+    
+    Args:
+    * list_of_list_ranks_system: Ranked results from different IR system.
+    K (int): A constant used in the RRF formula (default is 60).
+    
+    Returns:
+    Tuple of list of sorted documents by score and sorted documents
+    """
+    # Dictionary to store RRF mapping
+    rrf_map = defaultdict(float)
+
+    # Calculate RRF score for each result in each list
+    for rank_list in list_of_list_ranks_system:
+        for rank, item in enumerate(rank_list, 1):
+            rrf_map[item] += 1 / (rank + K)
+
+    # Sort items based on their RRF scores in descending order
+    sorted_items = sorted(rrf_map.items(), key=lambda x: x[1], reverse=True)
+
+    # Return tuple of list of sorted documents by score and sorted documents
+    return sorted_items, [item for item, score in sorted_items]
+
+def retrieve(query, k, corpus_path, diabetes_type, normalizer, stopwords, candidates=20):
     bm = BM25(corpus_path[diabetes_type], normalizer, stopwords)
     dense = Dense_embed(corpus_path[diabetes_type], "intfloat/multilingual-e5-base")
     results = []
-    results.extend(bm.search(query, k=k))
-    results.extend(dense.search(query, k=k))
 
-    return results
+    # Get top candidate ids
+    bm_ids    = [c.id for c, s in bm.search(query, k=candidates)if s > 0] # drop 0 scored as they dont carry information
+    dense_ids = [c.id for c, s in dense.search(query, k=candidates)]
+
+    # Sort hits based on rank between the two retrieval methods
+    scored, ids = reciprocal_rank_fusion(bm_ids, dense_ids)
+    by_id = {c.id: c for c in bm.chunks}
+    return [(by_id[i], s) for i, s in scored[:k]]
+
 
 
 ## EXTRA: find if stopwords removes all needed ##
@@ -175,7 +207,7 @@ def top_words(bm, n=40):
 def main():
     # variables
     base_dir = Path(__file__).resolve().parent
-    diabetes_type = "2"
+    diabetes_type = "1"
     corpus_path = {"1": base_dir / "db" / "td1",
                    "2": base_dir / "db" / "td2",}
     normalizer = Stemmer.Stemmer("danish")
