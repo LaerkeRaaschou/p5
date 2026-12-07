@@ -177,7 +177,7 @@ if __name__ == "__main__":
     indices = build_indices()
     patients = load_jsonl(PATIENTS_FILE)
 
-    USE_LLM = False  # set to False to just retrieve relevant guideline chunks
+    USE_LLM = True  # set to False to just retrieve relevant guideline chunks
 
     patient = patients[0]
     dtype = DTYPE[patient["diabetes_type"]]

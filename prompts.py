@@ -20,6 +20,12 @@ HbA1c (mmol/mol): $hba1c
 Uddrag fra retningslinjer:
 $excerpts
 
+Vælg én vurdering:
+- i_overensstemmelse: behandlingen stemmer overens med uddragene.
+- afvigelse: behandlingen afviger fra uddragene.
+- ikke_dækket: uddragene dækker ikke behandlingen.
+- mangler_data: oplysninger, som er nødvendige for vurderingen, fx HbA1c, mangler. Angiv i begrundelsen, hvad der mangler.
+
 Svar kun med JSON i dette format:
-{"vurdering": "i_overensstemmelse" | "afvigelse" | "ikke_dækket", "begrundelse": "...", "kilder": ["chunk_id", ...]}
+{"vurdering": "i_overensstemmelse" | "afvigelse" | "ikke_dækket" | "mangler_data", "begrundelse": "...", "kilder": ["chunk_id", ...]}
 """
