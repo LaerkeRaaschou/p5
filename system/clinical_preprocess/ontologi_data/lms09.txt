@@ -1,0 +1,724 @@
+010189                    Orifarm                         OR
+010191                    Pharma-Skan                     PS
+010382                    Bracco                            
+010426                    GlaxoSmithKline                   
+010458                    Septodont                         
+010503                    Arthropharm                       
+010780                    Santen                            
+109400                    Pharma Nord                       
+010990                    Hipra                             
+011105                    Cross Vetpharm                    
+011127                    Ebewe                             
+011231                    Bioglan                           
+011243                    GrÅnenthal                        
+011244                    GrÅnenthal                        
+011272                    Eli Lilly, NL                     
+011315                    AGA                               
+011387                    Roche                             
+011407                    Orphan Europe                     
+011415                    Pierre Fabre                      
+011441                    INFAI                             
+011483                    Ferring                           
+011531                    Intervet Int.                     
+011562                    Pfizer Ireland                    
+011593                    Desitin                           
+011595                    ECO Animal Health                 
+011623                    Genzyme Europe                    
+011625                    Univet                            
+011653                    Scanpharm                         
+011669                    Nova Labs                         
+011677                    Orion Pharma Animal Health        
+011679                    Novo                              
+011685                    Santen Oy                         
+011693                    Sanofi Pharma                     
+011700                    AGA                               
+011732                    Amgen                             
+117600                    Shire                             
+011761                    Menarini                          
+011768                    Novartis Healthcare               
+011887                    Amgen                             
+011930                    BIAL                              
+119300                    Pharmachemie B.V.                 
+012009                    Santen Danmark                    
+012029                    KRKA                              
+012097                    ratiopharm                        
+012126                    Eisai                             
+012188                    Bene                              
+012194                    Fresenius Kabi                    
+012263                    Fresenius Kabi                    
+012374                    Lohmann Animal Health             
+012400                    ALK-Abello                        
+012423                    Gebro Pharma                      
+124300                    Dr. Gerhard Mann                  
+012460                    HRA                               
+012532                    Medac                             
+012536                    Sanofi-Synthelabo                 
+012540                    Dr. Esteve                        
+012562                    EuroPharmaDK                    EP
+012582                    Nordic Drugs                      
+012625                    ChemVet                         CV
+012672                    Neurim                            
+012688                    Omrix                             
+012713                    Aventis Pharma                    
+012718                    medac                             
+012765                    Allergan                          
+012767                    L. Molteni                        
+012861                    Smith & Nephew                    
+012882                    Eli Lilly NL                      
+012895                    Actelion                          
+012907                    Copyfarm                          
+012931                    Panpharma                         
+012962                    Janssen-Cilag                     
+012966                    Chanelle Animal Health            
+012967                    Chanelle Pharma                   
+012986                    Divasa                            
+013005                    GlaxoSmithKline Bio               
+013011                    aniMedica                         
+013121                    Dolorgiet                         
+013143                    Labiana                           
+013161                    BMS Pharma                        
+013162                    Bristol-Myers Squibb Pharmaceut.  
+013189                    Dopharma                          
+013247                    Ferring Pharmaceuticals           
+013255                    Reig Jofre                        
+013281                    Dentsply                          
+013300                    Apodan                          AP
+013307                    Pharmathen                        
+013362                    Richter                           
+013470                    Baxter                            
+013478                    Lipomed                           
+013479                    Lipomed                           
+013525                    Boehringer Ingelheim              
+135400                    Baxter                            
+013657                    Le Vet                            
+013681                    Ceva Sante                        
+013763                    Merck Sante                       
+013773                    Helsinn Birex                     
+013805                    Allergan Norden                   
+013922                    Lavet Pharmaceuticals Ltd.        
+013944                    Salvat                            
+013963                    Actelion Pharma                   
+014026                    Martindale                        
+014050                    Merial                            
+014058                    Thea                              
+014066                    Lexon                             
+140800                    Generics UK                       
+014128                    Orphan Europe Nordic              
+147100                    Stada                             
+149500                    Boehringer Ingelheim Vetmedica    
+153100                    Virbac                            
+156800                    Vepidan                           
+016000                    Sandoz                            
+161300                    Norbrook                          
+017200                    B. Braun                          
+182000                    Gambro                            
+185100                    Bela-Pharm                        
+185900                    Chemvet                         CV
+186000                    Eurovet                           
+187500                    Chiesi                            
+187600                    Dr. Falk                          
+192400                    Merial                            
+192500                    Merial                            
+000200                    Fatro                             
+205600                    Boehringer Ingelheim Danmark      
+209900                    Hexal                             
+218000                    KELA                              
+227600                    Vetoquinol                        
+228300                    Amersham Health                   
+246300                    Desitin                           
+250000                    PharmaCoDane                    PH
+251900                    Pierre Fabre                      
+025200                    Orion                             
+252932                    Junge                             
+252965                    Merial                            
+252983                    Consilient                        
+253016                    Teva                              
+253018                    Vetcare                           
+253096                    Nordmedica                        
+254629                    Pharmacosmos                      
+254657                    Orion Pharma                      
+254696                    CP-Pharma                         
+254766                    Meda                              
+254780                    Orion Pharma Animal Health        
+254825                    Dentsply                          
+254826                    AstraZeneca                       
+254925                    AOP Orphan                        
+254979                    Pharmaxim                         
+255162                    Blue Bio                          
+255208                    Farco-Pharma                      
+255214                    G.L. Pharma                       
+255247                    Amdipharm                         
+255284                    Nicobrand                         
+255340                    Pierre Fabre Dermatologie         
+255380                    Schwarz Pharma                    
+255397                    Sanofi Pharma                     
+255398                    Abacus                          AB
+255483                    Sandoz                            
+255485                    Pharmaq                           
+255536                    ViCare Medical                    
+255659                    Biogen Idec                       
+255677                    Biocodex                          
+255724                    MIP Pharma                        
+255729                    Krka AB                           
+255770                    CZ Veterinaria                    
+255791                    Amgen                             
+255794                    MSD                               
+255807                    NordicInfu Care                   
+255816                    UCB Nordic                        
+255852                    Laboratoires Besins               
+255873                    Sanofi                            
+255881                    Organon                           
+255894                    Singad Pharma                   SG
+255896                    Anjo                              
+255898                    VivaVet                           
+255906                    S.I.T.                            
+256002                    GrÅnenthal                        
+256011                    LEO Pharma                        
+256108                    Alvetra u. Wefft AG               
+256231                    Hospira Enterprises               
+256263                    Merck KGaA                        
+256331                    Fresenius Kabi                    
+256371                    MSD                               
+256474                    Hameln Pharma plus                
+256507                    2care4                          CA
+256590                    Sanofi Aventis                    
+256612                    Bristol-Myers Squibb Pharma EEIG  
+256806                    UCB                               
+256815                    Vitabalans                        
+256816                    GE Healthcare                     
+256850                    Teofarma                          
+256873                    Astellas                          
+256879                    Sanofi-Aventis                    
+256938                    Ophtha                            
+256971                    MEDICE                            
+256974                    GE Healthcare                     
+257022                    Pfizer                            
+257071                    B. Braun Medical                  
+257103                    Roche Products                    
+257117                    Norgine                           
+257177                    Chanelle Pharmaceutical Man. Ltd  
+257218                    Biogen Idec                       
+257228                    Sanofi-Aventis                    
+257277                    Pharma Mar                        
+257300                    Eisai                             
+257328                    Orpha Devel Handels- und Vertr.   
+257348                    Teva Denmark                      
+257376                    Pharming                          
+257378                    Actelion                          
+257578                    Daiichi                           
+257625                    Nordic Drugs                      
+257628                    Reckitt Benckiser Healthcare      
+257647                    Alexion Europe SAS                
+257740                    EpiCept                           
+257842                    Sanofi-Aventis                    
+257879                    McNeil Denmark                    
+257917                    Strandmõllen                      
+257931                    Accord                            
+258077                    Huvepharma                        
+258140                    CSL Behring                       
+258145                    Karizoo                           
+258152                    Allergan                          
+258154                    Zambon                            
+258161                    Calier                            
+258171                    Actavis Group                     
+258278                    Eli Lilly                         
+258287                    Orifarm Generics                OR
+258318                    McNeil Denmark                    
+258331                    Apotex Europe                     
+258338                    DLF                               
+258357                    Octapharma                        
+258374                    CSL Behring AB                    
+258439                    Niconovum                         
+258450                    ACO Hud Nordic                    
+258479                    A-Pharma                        AF
+258496                    Gedeon Plc                        
+258500                    Bayer                             
+258503                    Ceva                              
+258533                    SUN Europe                        
+258628                    Institut Produits Synthese        
+258754                    TEVA                              
+258774                    Merz Pharma GmbH & Co. KGaA       
+258834                    Eisai                             
+258839                    Meda AB                           
+258892                    Bruschettini                      
+258895                    Roche Registration                
+258933                    Orion                             
+258966                    Sandoz Pharmaceuticals GmbH       
+259033                    Dechra                            
+259065                    Octapharma                        
+259128                    IDT Biologika                     
+259129                    NordVacc LÑkemedel Danmark        
+259174                    Janssen-Cilag                     
+259234                    Hospira UK                        
+259235                    EUSA Pharma                       
+259244                    Strandmõllen                      
+259247                    Hospira Nordic                    
+259369                    Almirall                          
+259378                    Mylan AB                          
+259426                    Air Liquide                       
+259427                    Dr. Kade                          
+259428                    Air Liquide                       
+259450                    Bracco Imaging                    
+259478                    Mylan                             
+259521                    Tjellesen                         
+259533                    Kedrion S.p.A.                    
+259659                    Mylan                             
+259707                    Glenmark                          
+259755                    Kibion AB                         
+259831                    Meda AB                           
+259859                    Gilead                            
+259868                    Alternova                         
+259927                    Orphan Europee                    
+259960                    Norgine                           
+259988                    Adienne                           
+260027                    Celgene                           
+260088                    Bayer Animal Health               
+260151                    Industrial Veterinaria            
+260153                    Vetpharma                         
+260172                    Medochemie                        
+260224                    UCB Pharma                        
+260278                    Vetoquinol                        
+260284                    A-consult                         
+260372                    Virbac Danmark                    
+260405                    Celgene                           
+260415                    IBSA Farmaceutici                 
+260437                    Acino                             
+260457                    Dolorgiet GmbH & Co. KG           
+260458                    Dechra                            
+260508                    Mezina A/S                        
+260569                    Intas                             
+260597                    Emdoka                            
+260810                    InfectoPharm                      
+260850                    Sandoz                            
+260865                    Piramal                           
+260894                    Bluefish                          
+260922                    Fresenius                         
+260945                    CSL Behring AB                    
+260976                    2care4                          CA
+261017                    Fresenius Kabi Onc.               
+261170                    Archimedes                        
+261182                    Ceva Sante Animale                
+261188                    Shire Pharmaceuticals Ireland     
+261206                    Vetoquinol Scandinavia            
+261209                    Ipsen Pharma                      
+261281                    Dopharma                          
+261328                    Glenmark                          
+261357                    1A Farma A/S                      
+261358                    Hexal                             
+261380                    Otsuka Pharma                     
+261557                    S.A.L.F.                          
+261572                    Bausch & Lomb                     
+261580                    Eurocept International B.V.       
+261594                    New Neopharm                    NN
+261668                    Life                            LM
+261706                    ALK-Abell¢ Nordic                 
+261769                    Almirall, S.A.                    
+261778                    Pensa Pharma AB                   
+261783                    GE Healthcare A/S                 
+261792                    United Vaccines                   
+261836                    Global                            
+261837                    SP Vet                            
+261867                    MErck Serono                      
+261868                    Biogen                            
+261908                    Prostrakan                        
+261915                    Morellco Pharma                 MO
+261939                    Provepharm                        
+261968                    Pharmaxis Pharmaceuticals         
+262093                    Axellia                           
+262111                    Strides Arcolab International     
+262114                    Intervet                          
+262135                    Paranova Danmark                PA
+262138                    Paranova Pack                     
+262182                    Pharmeco                        PC
+262245                    Kemifarma ApS                     
+262246                    B. Braun Medical                  
+262282                    ViiV Healthcare                   
+262301                    Jubilant                          
+262309                    GrÅnenthal Denmark                
+262323                    Vetrepharm                        
+262345                    Mitsubishi Pharma                 
+262349                    Merck A/S                         
+262355                    LFB                               
+262356                    LFB                               
+262361                    Swedish Orphan                    
+262400                    B. Braun Avitum                   
+262447                    Le Vet                            
+262450                    Accord AB                         
+262452                    Astellas Pharma GmbH              
+262495                    Himmerlands Grovvarer             
+262556                    Polichem                          
+262574                    Le Vet Beheer                     
+262669                    Ceva Animal Health A/S            
+262674                    Biofrontera                       
+262703                    Tillotts                          
+262731                    Accord                            
+262764                    Smith & Nephew                    
+262793                    CTI Life Sciences                 
+262797                    Pharmaq                           
+262812                    Swedish Orphan Biovitrum Interna  
+262918                    Rapidscan                         
+262931                    AS Grindeks                       
+262944                    Galenica                          
+263023                    Bayer                             
+263074                    Evolan Pharma                     
+263147                    Bayer A/S                         
+263156                    Ayrton Saunders                   
+263182                    AstraZeneca                       
+263234                    CSL Behring                       
+263248                    Abcur AB                          
+263254                    Elanco Animal H. - Eli Lilly DK   
+263260                    Eli Lilly                         
+263261                    Astellas                          
+263278                    Britannia                         
+263339                    Reckitt Benckiser                 
+263352                    Lipomed GmbH                      
+263378                    NordicInfuCare AB                 
+263383                    Servier                           
+263384                    POA                               
+263388                    Nordic Group                      
+263389                    Bayer Pharma AG                   
+263391                    Ceva Salute                       
+263395                    Photocure                         
+263396                    Lundbeck Pharma A/S               
+263466                    Almirall                          
+263471                    NordVacc                          
+263560                    NordMedica International          
+263584                    ThromboGenics NV                  
+263587                    Eisai                             
+263623                    Ever                              
+263630                    Medical Valley                    
+263734                    Swedish Orphan Biovitrum          
+263937                    SmartPractice                     
+263944                    Paranova Diagnostics              
+263998                    Aristo                            
+264051                    Northern Medical Group            
+264052                    Northern Medical Group            
+264067                    Lavipharm                         
+264105                    AstraZeneca                       
+264109                    AbbVie                            
+264184                    Vifor Pharma Nordiska AB          
+264191                    Celltrion                         
+264235                    Eli                               
+264256                    Teva Pharma                       
+264324                    Medtronic BioPharma               
+264327                    Galderma Nordic AB                
+264332                    Lucane                            
+264401                    Lohmann Animal Health GmbH        
+264776                    GlaxoSmithKline Consumer          
+264777                    Sanofi-Aventis groupe             
+264872                    ceva                              
+264879                    Matrix                            
+264884                    Merial Norden                     
+264924                    Fair-Med                          
+264925                    Celgene                           
+265020                    axicorp                           
+265043                    Protina                           
+265056                    Stragen Nordic                    
+265110                    Alcon Danmark                     
+265128                    Takeda Pharma                     
+265273                    Vetcare Oy                        
+265285                    Novartis Healthcare               
+265310                    Intracare BV                      
+265383                    Bristol-Myers Squibb/Pfizer EEIG  
+265486                    EuroPharmaDK                    EP
+265572                    Medical Need Europe AB            
+265585                    Genzyme                           
+265661                    Bristol-Myers Squibb ab           
+265674                    Abcur AB                          
+265697                    Equimed                           
+265765                    AbbVie                            
+265769                    Zoetis Finland Oy                 
+265823                    AbbVie                            
+265863                    PharmaSwiss                       
+265937                    Galderma                          
+265991                    Gedeon Richter Nordics AB         
+266004                    Inibsa Dental S.L.U.              
+266010                    Takeda Austria                    
+266038                    Merus                             
+266046                    Pharmanovia                       
+266059                    Astellas                          
+266068                    AstraZeneca                       
+266181                    Teva Pharmaceuticals              
+266259                    Zoetis                            
+266278                    EU Gen.                           
+266314                    Franklin                          
+266351                    Amneal Europe                     
+266426                    Cardiome                          
+266496                    UNI-Pharma Kleon                  
+266556                    Novartis                          
+266583                    Haemato Pharm GmbH                
+266595                    Takeda Pharma A/S                 
+266628                    Swedish Orphan Biovitrum A/S      
+266695                    Clinigen                          
+266705                    B. Braun                          
+266866                    Basilea                           
+266902                    MediWound                         
+266913                    Takeda France                     
+266945                    Alcon Nordic                      
+267020                    Glaxo                             
+267220                    DENTSPLY Limited                  
+267266                    Aspen Pharma Trading Ltd.         
+267334                    Otsuka                            
+267371                    Meda OTC AB                       
+267392                    Linepharma International Limited  
+267433                    Tillotts                          
+267477                    McNeil                            
+267479                    Prevtec Microbia                  
+267490                    Medical Valley                    
+267528                    Mercury                           
+267547                    Boehringer Ingelheim Vetmedica    
+267570                    Navamedic AB                      
+267586                    Life Medical Sweden AB            
+267589                    Aspen Pharma Trading Limited      
+267604                    Cabot Norit Nederland B.V.        
+267620                    Dechra                            
+267665                    Nigaard Pharma AS                 
+267680                    Santhera                          
+267684                    Bioprojet Pharma                  
+267712                    BMS                               
+267807                    Alfasan Nederland                 
+267812                    Essential                         
+267843                    THEA                              
+267861                    Jurox                             
+267922                    Amneal Nordic                     
+267971                    Maym¢                             
+267994                    Mylan Hospital                    
+268058                    Teva                              
+268124                    Paranova Laekemedel               
+268245                    Norgine                           
+268250                    Gambro                            
+268353                    Proveca                           
+268374                    Atnahs Pharma UK Limited          
+268444                    Baxalta                           
+268463                    LEO Pharma                        
+268465                    Stada Nordic                      
+268472                    Valneva                           
+268552                    UAB "Sicor Biotech"               
+268575                    Samsung                           
+268590                    Bracco Imaging Scandinavia AB     
+268597                    Agepha Pharma s.r.o.              
+268598                    Gilead                            
+268602                    BGP Products                      
+268618                    Novartis                          
+268658                    Shire                             
+268759                    PaxVax                            
+268774                    Exeltis                           
+268788                    Astimex                           
+268792                    EUMEDICA N.V./S.A.                
+268802                    Vital Pharma Nordic               
+268804                    Linde Healthcare                  
+268816                    Janssen-Cilag                     
+268850                    Baxter                            
+268935                    Baxalta Denmark                   
+268987                    Bausch & Lomb Nordic AB           
+268995                    Biogen                            
+269009                    Baxalta                           
+269017                    GlaxoSmithKline                   
+269062                    Casen                             
+269102                    GW Pharma Ltd                     
+269233                    Medeca                            
+269336                    BioMarin                          
+269405                    Accord                            
+269408                    AstraZeneca                       
+269436                    Orion Pharma                      
+269494                    Biotest                           
+269502                    Orion Pharma Animal Health        
+269514                    Unimedic Pharma AB                
+269515                    Indivior UK Limited               
+269539                    Valneva Sweden AB                 
+269540                    Valneva Sweden AB                 
+269579                    LFB (Fract.-Biotech.)             
+269592                    Nikkiso Belgium bvba              
+269600                    2care4 Generics                   
+269616                    Vertex                            
+269626                    Hospira                           
+269633                    Campus                            
+269700                    GSK                               
+269701                    GSK                               
+269739                    Alexion                           
+269759                    Aurovitas                         
+269792                    OBA-Pharma                        
+269817                    Elanco Europe Ltd                 
+269840                    Sensidose                         
+269842                    Omega Pharma Nordic AB            
+269936                    GSK                               
+270028                    Navamedic AB                      
+270044                    MSD                               
+270065                    Octapharma                        
+270076                    Shire                             
+270162                    EndoC                             
+270216                    Chiesi                            
+270233                    Eli                               
+270257                    Heaton                            
+270415                    Horizon                           
+270454                    Pilum Pharma A/S                  
+270470                    Mendelikabs                       
+270521                    Sunovion                          
+270522                    Hospira Nordic AB                 
+270570                    Laboratoires CTRS                 
+270595                    Azanta                            
+270607                    Allergan Pharmaceuticals Int.Ltd  
+270623                    Vifor Fresenius                   
+270629                    Allergan Norden AB                
+270644                    Alexion                           
+270714                    CD                                
+270719                    Kyowa Kirin Danmark               
+270734                    Denk                              
+270750                    Bluefish Pharmaceuticals AB       
+270760                    Obvius                            
+270814                    EQL                               
+270850                    Kyowa Kirin Ltd.                  
+270895                    Daiichi Sankyo Northern Europe    
+270896                    Temmler Pharma GmbH               
+270930                    Shire Sweden AB                   
+270988                    Intercept Pharma                  
+270991                    Amicus                            
+271009                    Colgate Palmolive                 
+271069                    Diurnal Ltd                       
+271122                    PharmSwed Pharmaceuticals         
+271201                    Unimedic                          
+271248                    Orexigen                          
+271249                    Vifor                             
+271294                    Glenmark Nordic                   
+271325                    AJ Vaccines                       
+271328                    Shire                             
+271340                    Amomed Pharma                     
+271347                    Bradex                            
+271411                    Praxair                           
+271412                    Janssen                           
+271470                    EVER Valinject                    
+271482                    MSD Animal Health                 
+271516                    Mundipharma                       
+271518                    Tesaro                            
+271782                    Incyte                            
+271835                    Pharmaprim                        
+271866                    AbbVie                            
+271880                    Macure                            
+271892                    Karo Pharma AS                    
+271903                    Fresenius Medical Care            
+271915                    Intercept Pharma Ltd              
+271932                    CD Pharma Srl                     
+271951                    Servier Danmark                   
+271985                    Gen-Orph SaS                      
+272079                    AstraZeneca                       
+272121                    Merck                             
+272169                    BioPhausia AB                     
+272181                    Cipla (EU) Limited                
+272240                    Bayer                             
+272252                    MSD                               
+272307                    BGP Products AB                   
+272345                    Villerton Invest S.A.             
+272354                    Genera                            
+272362                    Veto                              
+272427                    Teva (Sõborg)                     
+272437                    Cipla Europe NV                   
+272482                    Aspen Nordic                      
+272512                    Tiofarma                          
+272611                    Mundipharma                       
+272646                    PTC                               
+272654                    Glenmark                          
+272731                    Sofus Regulatory Affairs AB       
+272795                    Therakos (UK) Limited             
+272971                    Exeltis Sverige                   
+272990                    Shield                            
+273013                    UCB Nordic                        
+273053                    Brancaster                        
+273059                    Bioprojet Europe Ltd.             
+273116                    Alfasigma S.p.A                   
+273210                    Noden                             
+273224                    Medac Gmbh                        
+273235                    Shire Pharmaceutical Contr. Ltd.  
+273262                    Topridge pharma (Ireland) Ltd.    
+273327                    Stiefel Laboratories Legacy       
+273486                    Tiofarma                          
+273653                    Shire                             
+273729                    Anthrop Pharmaceuticals AB        
+273744                    Besins Healthcare Ireland Ltd.    
+273773                    Aristo Pharma Nordic              
+273819                    Samsung Bioepis UK Limited        
+273848                    Shire Denmark                     
+273864                    Sanofi Pasteur Europe             
+273881                    CannGros                          
+273937                    Chiesi Orphan                     
+274056                    PANPHARMA NORDIC AS               
+274106                    Boehringer Ingelheim Animal       
+274278                    Kohlpharma GmbH                   
+274311                    Hexpress                          
+274407                    CHEPLAPHARM                       
+274461                    Novartis                          
+274470                    Celltrion                         
+274590                    STENOCARE                         
+274648                    Navamedic Danmark                 
+274700                    GE Healthcare AS                  
+274730                    GxMed Nordic                      
+274852                    Recordati AB                      
+274875                    Mylan Ireland Limited             
+274901                    Elanco GmbH                       
+274941                    Roche                             
+275013                    Pierre                            
+275085                    Sanofi                            
+275280                    Laboratorios Lorien S.L.          
+275288                    Nordic Prime                    NP
+275315                    Viiv                              
+275434                    Photonamic GmbH & Co. KG          
+275483                    Norgine B.V.                      
+275505                    Oresund                           
+275595                    GSK Ireland                       
+275600                    Otsuka                            
+027900                    Astellas Pharma                   
+028100                    Glaxo                             
+029000                    Guerbet                           
+030100                    Aventis Pharma                    
+031200                    Baxter                            
+031500                    Intervet B.V.                     
+033500                    Kreussler                         
+034800                    Leo                               
+035000                    Leo                               
+035800                    Lundbeck                          
+035801                    Lundbeck                          
+036800                    Medac                             
+037000                    Merck                             
+037700                    MSD-SP                            
+037800                    MSD                               
+039000                    Novo                              
+039800                    Orion Corporation                 
+041100                    Pfizer                            
+042000                    Pohl                              
+047400                    Servier                           
+048800                    SSI                               
+049600                    Astra                             
+051300                    UCB Pharma                        
+005400                    Grunenthal                        
+056000                    Servier Danmark                   
+059300                    GlaxoSmithKline Pharma            
+059800                    Intervet                          
+059900                    Janssen-Cilag                     
+061200                    MSD                               
+061800                    Pfizer                            
+062700                    Roche                             
+062800                    Salfarm                           
+063100                    Scanvet                           
+083200                    Paranova Danmark                PA
+951237                    Janssen Biologics                 
+951251                    RPH                               
+951266                    Bracco Imaging Scandinavia        
+951280                    Haemato Pharm                   HP
+951288                    Shire-Movetis                     
+951289                    Eisai                             
+951327                    COPHARMA                        CO
+951331                    MSD Danmark                       
+951381                    V.M.D.                            
+951402                    Laboratorios                      
+951409                    Chanelle                          
+951411                    Laboratoire Aguettant             
+951446                    Ferrer                            
+951472                    Aurobindo Malta                   
+951477                    Bayer Animal Health (DK)          
+951812                    MediLink A/S                      
+952021                    Reckitt                           
+952029                    Gentium SpA                       
+952037                    Fresenius Medical Care Danmark    
+952043                    Vetoquinol Scandinavia AB         
+953733                    Double-E-Pharma Ltd.              
+097600                    Jemo-Pharm                        
+099300                    Biovet                            
