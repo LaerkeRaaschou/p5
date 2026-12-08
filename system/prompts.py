@@ -15,8 +15,8 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
-from code.system.labs import REFERENCE, check_test
-from code.system.helperfunctions import NPU_MAP, TSH_CODE
+from labs import REFERENCE, check_test
+from helperfunctions import NPU_MAP, TSH_CODE
 
 PROMPT_DIR = Path(__file__).resolve().parent / "prompt"
 

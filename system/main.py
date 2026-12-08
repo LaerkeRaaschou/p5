@@ -10,10 +10,10 @@ from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from code.system.helperfunctions import load_sample, get_patient, get_labs, get_journal, retrieve, plot_lab, load_retrievers
-from code.system.inference import LLM
-from code.system.prompts import build_lab_flags, build_summary_prompt
-from code.system.labs import LAB_HISTORY, REFERENCE, labs_as_of
+from helperfunctions import load_sample, get_patient, get_labs, get_journal, retrieve, plot_lab, load_retrievers
+from inference import LLM
+from prompts import build_lab_flags, build_summary_prompt
+from labs import LAB_HISTORY, REFERENCE, labs_as_of
 
 import time, json, logging
 from contextlib import contextmanager
@@ -29,7 +29,7 @@ async def lifespan(app: FastAPI):
 
     app.state.linker = None
     if cfg.use_ontology:
-        from code.system.clinical_preprocess.module_1b_linker import DanskKliniskEntitetsLinker   # import only when used
+        from clinical_preprocess.module_1b_linker import DanskKliniskEntitetsLinker   # import only when used
         app.state.linker = DanskKliniskEntitetsLinker(
             base_dir / "clinical_preprocess/ontologi_data/dansk_med_ontologi.json")
     app.state.entity_cache = {}

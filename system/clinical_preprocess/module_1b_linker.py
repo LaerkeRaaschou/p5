@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Dict, Tuple, Set, Optional, Any
 import numpy as np
-import faiss
+#import faiss
 import spacy
 from sentence_transformers import SentenceTransformer
 

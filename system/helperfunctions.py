@@ -11,8 +11,8 @@ matplotlib.use("Agg")  # no GUI backend – needed when plotting inside a web se
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
-from code.system.labs import LAB_HISTORY, REFERENCE, labs_as_of, build_history
-from code.system.retriever import Dense_embed, BM25, reciprocal_rank_fusion
+from labs import LAB_HISTORY, REFERENCE, labs_as_of, build_history
+from retriever import Dense_embed, BM25, reciprocal_rank_fusion
 
 BASE_DIR = Path(__file__).resolve().parent
 DARK_BLUE = "#1f3a5f"

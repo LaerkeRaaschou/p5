@@ -4,3 +4,7 @@ __pycache__/
 .venv/
 *.faiss
 *.npy
+*.sqlite3
+*.bin
+system/db/t2d/chroma
+system/db/t1d/chroma
