@@ -1,0 +1,8 @@
+defaults:
+  - bm25@bm25
+  - dense@dense
+  - _self_
+
+merge: RRF
+finalk: 5          # final k after fusion
+datapath: db

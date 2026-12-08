@@ -1,0 +1,4 @@
+top: 20
+embedder: intfloat/multilingual-e5-base
+endpoint: chroma
+threshold: 0.818

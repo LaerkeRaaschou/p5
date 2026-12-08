@@ -1,0 +1,18 @@
+<extracted_item>
+Element: {{ item.kind }} = {{ item.name }}
+Start: {{ item.get("start") or "ukendt" }} | Stop: {{ item.get("stop") or "aktiv" }} | Årsag til stop: {{ item.get("reason_stop") or "-" }} | Kilde-notat: {{ item.get("note_refs", []) | join(", ") or "-" }}
+</extracted_item>
+
+{% include "_patient.j2" %}
+
+{% include "_flags.j2" %}
+
+{% include "_guidelines.j2" %}
+
+Opgave (Step 4 - Retningslinjevurdering):
+Vurder ovenstående <extracted_item> op imod <patient_context>, <deterministic_lab_flags> og <des_guideline_chunks> i henhold til REGLER 1-6.
+
+Svar som JSON:
+{"vurdering": "i_overensstemmelse" | "afvigelse" | "ikke_dækket",
+  "begrundelse": "...",
+  "kilder": ["chunk-id", ...]}

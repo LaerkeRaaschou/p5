@@ -1,0 +1,7 @@
+top: 20
+normalizer:
+  _target_: Stemmer.Stemmer
+  _args_: [danish]
+stopwords: da
+endpoint: bm25s_index
+threshold: 0

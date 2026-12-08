@@ -1,0 +1,14 @@
+{# Patient context: all notes oldest first, each with note_id + date so the model can cite them (rule 3). #}
+<patient_context>
+<patient id="{{ doc.get("patient_id", "") }}" diabetes_type="{{ doc.get("diabetes_type", "") }}" sex="{{ doc.get("sex", "") }}" birth_year="{{ doc.get("birth_year", "") }}" onset_year="{{ doc.get("diabetes_onset_year", "") }}"/>
+{% for n in notes %}
+
+<note id="{{ n.note_id }}" date="{{ n.date }}" type="{{ n.get("note_type", "") }}" author="{{ n.get("author_role", "") }}">
+{% if n.get("vitals") %}
+Vitale værdier: {% for k, v in n.vitals.items() if v is not none %}{{ k }}={{ v }}{{ ", " if not loop.last }}{% endfor %}
+
+{% endif %}
+{{ n.text | trim }}
+</note>
+{% endfor %}
+</patient_context>

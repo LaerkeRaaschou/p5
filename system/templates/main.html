@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Diabetes diagnostic tool</title>
+        <link rel="stylesheet" href="{{ url_for('static', path='css/styles.css') }}">
+    </head>
+    <script>
+        document.querySelectorAll("[data-src]").forEach(async (el) => {
+        const t0 = performance.now();
+        try {
+            const r = await fetch(el.dataset.src);
+            if (!r.ok) throw new Error(r.status);
+            el.innerHTML = await r.text();
+        } catch (e) {
+            el.innerHTML = "<em>Kunne ikke hentes (" + e.message + ")</em>";
+        }
+        el.classList.remove("loading");
+        console.log(el.dataset.src, Math.round(performance.now() - t0), "ms");
+        });
+    </script>
+    <body>
+        <div class="dashboard">
+
+            <!-- Box with name, cpr and icons illustating the patient's complications. -->
+            <div class="header">
+                <h1>{{patient["name"]}}: {{patient["cpr"]}}</h1>
+                <!--Symbols based on the complications of the patient. Non-dynamic in the prototype. -->
+                <div class="symbols">
+                    <img src="{{ url_for('static', path='img/1.png') }}" alt="type">
+                    <img src="{{ url_for('static', path='img/heart.png') }}" alt="heart">
+                    <img src="{{ url_for('static', path='img/eye.png') }}" alt="eye">
+                    <img src="{{ url_for('static', path='img/foot.png') }}" alt="foot">
+                    <img src="{{ url_for('static', path='img/blood_vessel.png') }}" alt="blood_vessel">
+                    <img src="{{ url_for('static', path='img/kidney.png') }}" alt="kidney">
+                    <img src="{{ url_for('static', path='img/nervous_system.png') }}" alt="nervous_system">
+                </div>
+            </div>
+
+            <!--Box containing AI generated summary of patient history. -->
+            <div class="summary">
+                <h2>Summary</h2>
+                <div data-src="/part/summary" class="loading">Genererer opsummering…</div>
+            </div>
+
+            <!-- Box listing the typical labs for the patient, you can click on one to see a longer history.-->
+            <div class="labs">
+                <div class="labs-header">
+                    <h2>Labs</h2>
+                    {% if labs.dates %}
+                    <div class="lab-nav">
+                        {% if labs.older %}
+                        <a class="lab-nav-btn" href="?lab_date={{ labs.older }}" title="Older results">&larr;</a>
+                        {% else %}
+                        <span class="lab-nav-btn disabled">&larr;</span>
+                        {% endif %}
+
+                        <form method="get">
+                            <select name="lab_date" onchange="this.form.submit()">
+                                {% for d in labs.dates %}
+                                <option value="{{ d }}" {% if d == labs.selected %}selected{% endif %}>
+                                    {{ d }}{% if loop.first %} (newest){% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </form>
+
+                        {% if labs.newer %}
+                        <a class="lab-nav-btn" href="?lab_date={{ labs.newer }}" title="Newer results">&rarr;</a>
+                        {% else %}
+                        <span class="lab-nav-btn disabled">&rarr;</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <table class="lab-table">
+                    <colgroup><col class="c-test"><col></colgroup>
+                {% for row in labs.rows %}
+                <tr class="lab-row lab-{{ row.color }}"
+                    onclick="location.href='?lab_date={{ labs.selected }}&test={{ row.test }}'"
+                    title="Show history for {{ row.test | replace('_', ' ') }}">
+                    <td class="lab-test">{{ row.test | replace("_", " ") }}</td>
+                    <td class="lab-value">
+                        {% if row.display_value is not none %}
+                            {{ row.display_value }} {{ row.unit }}
+                            {% if row.flag %}<span class="lab-flag">{{ row.flag }}</span>{% endif %}
+                            {% if row.from_older %}<span class="lab-date">({{ row.date }})</span>{% endif %}
+                        {% else %}
+                            <span class="lab-date">no result</span>
+                        {% endif %}
+                        <span class="lab-ref">Ref: {{ row.reference }} {{ row.ref_unit }}</span>
+                        {% if row.note %}<div class="lab-note">{{ row.note }}</div>{% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="2">Ingen labresultater</td>
+                </tr>
+                {% endfor %}
+                </table>
+
+                {% if labs.rows %}
+                <div class="lab-legend">
+                    <span class="item"><span class="lab-swatch lab-in-range"></span>Within reference</span>
+                    <span class="item"><span class="lab-swatch lab-out-range"></span>Outside reference</span>
+                    <span class="item"><span class="lab-swatch lab-missing"></span>Not measured on {{ labs.selected }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Box filled with relevant treatment guidelines found by the RAG system based on the patient history -->
+            <div class="guideline">
+                <h2>Guideline</h2>
+                <div data-src="/part/guideline" class="loading">Henter retningslinjer…</div>
+            </div>
+            <div class="journal">
+                <h2>Journal</h2>
+                {% set note_types = {"physician": "Læge", "nurse": "Sygeplejerske",
+                                    "acute": "Akut", "telephone": "Telefon"} %}
+                {% set vital_labels = {"weight_kg": "Vægt (kg)", "bmi": "BMI",
+                                    "bp_systolic": "BT sys", "bp_diastolic": "BT dia",
+                                    "pulse": "Puls"} %}
+
+                {% for entry in journal %}
+                <div class="entry">
+                    <div class="entry-header">
+                        <strong>{{ entry.date }}</strong> · {{ note_types.get(entry.note_type, entry.note_type) }}
+                        {% if entry.is_annual_review %}<span class="badge">Årskontrol</span>{% endif %}
+                    </div>
+                    <em>{{ entry.author_role }}</em>
+
+                    <p class="entry-text">{{ entry.text }}</p>
+
+                    {% if entry.vitals %}
+                    <ul class="values">
+                        {% for key, value in entry.vitals.items() if value is not none %}
+                        <li>{{ vital_labels.get(key, key) }}: {{ value }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+
+                    {% if entry.labs %}
+                    <details class="entry-labs">
+                        <summary>Laboratorieværdier ({{ entry.labs | length }})</summary>
+                        <table>
+                            {% for lab in entry.labs %}
+                            <tr>
+                                <td>{{ lab.name }}</td>
+                                <td>
+                                    {% if lab.value is not none %}{{ lab.value }} {{ lab.unit }}
+                                    {% else %}{{ lab.result_text }}{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+                    </details>
+                    {% endif %}
+                </div>
+                {% else %}
+                <p>No journal entries.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Lab history popup: shown when the URL has ?test=... -->
+        {% if history %}
+        <div class="lab-modal">
+            <div class="lab-modal-box">
+                <div class="lab-modal-head">
+                    <h3>{{ test | replace("_", " ") }}</h3>
+                    <a class="lab-modal-close" href="?lab_date={{ labs.selected }}">&times;</a>
+                </div>
+                <div class="lab-modal-sub">
+                    Reference: {{ history.reference }} {{ history.unit }} · {{ history.points | length }} measurement(s)
+                </div>
+                {% if history.points %}
+                <img class="lab-chart" src="/lab_plot/{{ test }}?selected={{ labs.selected }}"
+                     alt="{{ test }} history">
+                {% else %}
+                <p class="lab-date">Ingen målinger af denne test.</p>
+                {% endif %}
+                <table class="lab-hist-table">
+                    <tr><th>Date</th><th>Value</th><th>Status</th></tr>
+                    {% for p in history.points | reverse %}
+                    <tr {% if p.date == labs.selected %}class="sel"{% endif %}>
+                        <td>{{ p.date }}</td>
+                        <td>{{ p.raw }} {{ history.unit }}</td>
+                        <td class="st-{{ p.status }}">
+                            {{ {"normal": "Normal", "high": "High ↑", "low": "Low ↓"}.get(p.status, "Not evaluated") }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+        {% endif %}
+        <script>
+        document.querySelectorAll("[data-src]").forEach(async (el) => {
+        const t0 = performance.now();
+        try {
+            const r = await fetch(el.dataset.src);
+            if (!r.ok) throw new Error(r.status);
+            el.innerHTML = await r.text();
+        } catch (e) {
+            el.innerHTML = "<em>Kunne ikke hentes (" + e.message + ")</em>";
+        }
+        el.classList.remove("loading");
+        console.log(el.dataset.src, Math.round(performance.now() - t0), "ms");  // end-to-end time
+        });
+        </script>
+    </body>
+</html>

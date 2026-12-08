@@ -1,0 +1,2 @@
+prompt: summary.j2   # file in prompt/ - copy it to summary_v2.j2 to test a new wording
+length: 250          # max words in the summary

@@ -1,0 +1,10 @@
+{% for chunk, score in guideline %}
+<div class="guideline-chunk">
+    {% if chunk.heading_path %}<h4 class="guideline-heading">{{ chunk.heading_path }}</h4>{% endif %}
+    <div class="guideline-text">{{ chunk.text | markdown }}</div>
+    <a href="{{ chunk.url }}" target="_blank">Kilde</a>
+    <span class="lab-date">RRF {{ "%.4f"|format(score) }}</span>
+</div>
+{% else %}
+<p>Ingen relevante retningslinjer fundet.</p>
+{% endfor %}

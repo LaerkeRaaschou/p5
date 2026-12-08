@@ -1,0 +1,8 @@
+{# Retrieved DES guideline chunks: chunks = [(Chunk, score), ...] from retrieve(). Raw markdown, not HTML. #}
+<des_guideline_chunks>
+{% for c, score in chunks %}
+  <chunk id="{{ c.id }}" heading_path="{{ c.heading_path }}" source_url="{{ c.url }}">
+{{ c.text | trim }}
+  </chunk>
+{% endfor %}
+</des_guideline_chunks>

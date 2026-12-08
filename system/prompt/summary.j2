@@ -1,0 +1,6 @@
+{% include "_patient.j2" %}
+
+{% include "_flags.j2" %}
+
+Opgave (Step 3.b - Longitudinel Opsummering):
+Generér en samlet longitudinel opsummering på dansk (MAKSIMUM {{ max_words }} ord), der dækker patientens sygdomsforløb, centrale kliniske vendepunkter, tidligere seponeret/fejlslået behandling (inkl. årsag), komplikationer/komorbiditeter, adherence og aktuelle uløste problemer. Hver påstand skal referere til note_id og dato, og eventuelle sikkerhedsalarmer (regel 4) skal inddrages. Ligeledes skal usikkerheder bevares og kommunikeres tydeligt.

@@ -2,3 +2,6 @@
 __pycache__/
 *.pyc
 .venv/
+system/clinical_preprocess/ontologi_data
+*.faiss
+*.npy

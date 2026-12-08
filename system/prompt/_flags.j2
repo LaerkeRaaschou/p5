@@ -1,0 +1,8 @@
+{# Deterministic lab flags computed in Python (prompts.build_lab_flags) - never by the LLM. #}
+<deterministic_lab_flags>
+{% for f in flags %}
+- [{{ f.status }}] {{ f.test }} = {{ f.value }} {{ f.unit }} (ref {{ f.reference }}) | {{ f.detail }} | note {{ f.note_id }}, {{ f.date }}
+{% else %}
+Ingen afvigende eller fejlbehæftede laboratorieværdier.
+{% endfor %}
+</deterministic_lab_flags>

@@ -48,4 +48,4 @@ async def lab_plot(test: str, selected: str | None = None):
         raise HTTPException(status_code=404)
     return Response(plot_lab_history(test, selected), media_type="image/png")
 
-#uvicorn main:app --reload
+#uvicorn api:app --reload

@@ -1,0 +1,8 @@
+defaults:
+  - patient: default
+  - summary: default
+  - retriever: hybrid
+  - data: default
+  - llm: local
+
+use_ontology: True
