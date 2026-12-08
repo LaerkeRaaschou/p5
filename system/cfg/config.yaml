@@ -4,5 +4,6 @@ defaults:
   - retriever: hybrid
   - data: default
   - llm: local
+  - _self_
 
 use_ontology: True
