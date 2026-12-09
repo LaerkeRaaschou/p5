@@ -127,9 +127,9 @@ def get_journal(doc):
     journal = doc['notes']
     return sorted(journal, key=lambda e: e["date"], reverse=True)
 
-def load_retrievers(cfg, diabetes_type):
+def load_retrievers(cfg, diabetes_type, device):
     bm = BM25(Path(cfg.retriever.datapath) / diabetes_type, instantiate(cfg.retriever.bm25.normalizer), cfg.retriever.bm25.stopwords)
-    dense = Dense_embed(Path(cfg.retriever.datapath) / diabetes_type, cfg.retriever.dense.embedder)
+    dense = Dense_embed(Path(cfg.retriever.datapath) / diabetes_type, cfg.retriever.dense.embedder, device)
     return bm, dense
 
 def retrieve(cfg, query, bm, dense):
@@ -143,6 +143,10 @@ def retrieve(cfg, query, bm, dense):
     scored, ids = reciprocal_rank_fusion(bm_ids, dense_ids)
     by_id = {c.id: c for c in bm.chunks}
     return [(by_id[i], s) for i, s in scored[:cfg.retriever.finalk]] 
+
+def length_of_summary(summary):
+    return len(summary.split())
+
 
 if __name__ == "__main__":
     print("hallo")

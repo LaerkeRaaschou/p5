@@ -1,4 +1,4 @@
-{# Patient context: all notes oldest first, each with note_id + date so the model can cite them (rule 3). #}
+{# Load the journal notes to the LLM. Patient context: all notes oldest first, each with note_id + date so the model can cite them (rule 3). #}
 <patient_context>
 <patient id="{{ doc.get("patient_id", "") }}" diabetes_type="{{ doc.get("diabetes_type", "") }}" sex="{{ doc.get("sex", "") }}" birth_year="{{ doc.get("birth_year", "") }}" onset_year="{{ doc.get("diabetes_onset_year", "") }}"/>
 {% for n in notes %}

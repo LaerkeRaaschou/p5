@@ -1,0 +1,8 @@
+{# Strategy B: retrieval query built deterministically from one extracted item - no LLM.
+   Render with item=<one item from extract_problems.j2> and diabetes_type=doc["diabetes_type"] ("T1D"/"T2D"). #}
+{% set dtype = {"T1D": "type 1-diabetes", "T2D": "type 2-diabetes"}.get(diabetes_type | upper, "diabetes") %}
+{% if item.kind == "behandling" %}
+behandling med {{ item.name | lower }} ved {{ dtype }}
+{% else %}
+behandling af {{ item.name | lower }} ved {{ dtype }}
+{% endif %}

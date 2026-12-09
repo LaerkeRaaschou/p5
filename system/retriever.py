@@ -84,12 +84,12 @@ class BM25():
 
 
 class Dense_embed():
-    def __init__(self, path, model, rebuild=False) -> None:
+    def __init__(self, path, model, device, rebuild=False) -> None:
         self.base_dir = Path(path)
         self.name = self.base_dir.name
         self.chunks = load_chunks(self.base_dir)
         self.by_id = {c.id: c for c in self.chunks}
-        self.embedder = embedding_functions.SentenceTransformerEmbeddingFunction(model_name=model, device="cpu")
+        self.embedder = embedding_functions.SentenceTransformerEmbeddingFunction(model_name=model, device=device)
         self.client = chromadb.PersistentClient(path=str(self.base_dir / "chroma"))
 
         col = None if rebuild else self.load_db()

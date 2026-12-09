@@ -1,9 +1,10 @@
 defaults:
   - patient: default
   - summary: default
+  - extract: default
   - retriever: hybrid
   - data: default
   - llm: local
   - _self_
 
-use_ontology: True
+use_ontology: False

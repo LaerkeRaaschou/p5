@@ -1,0 +1,39 @@
+{# Step 3.c - problem extraction. A separate LLM call, independent of the summary: reads the journal directly.
+   with_query=True  (default) -> strategy A: the model also writes a retrieval query per item
+   with_query=False           -> strategy B: the query is built in code from retrieval_query.j2
+   Output: a JSON list. Each item has the fields check_item.j2 expects (kind, name, start, stop, reason_stop, note_refs). #}
+{% set with_query = with_query | default(true) %}
+{% include "_patient.j2" %}
+
+{% include "_flags.j2" %}
+
+Opgave (Step 3.c - Udtræk af problemer til retningslinjevurdering):
+Gennemgå hele <patient_context> og <deterministic_lab_flags>, og udtræk en liste over patientens aktuelle, uløste kliniske problemer samt den behandling, der er relevant for dem. Listen bruges til at slå op i DES-retningslinjerne, ét element ad gangen.
+
+Krav:
+- Ét element pr. selvstændigt problem. Saml ikke flere problemer i ét element, og del ikke ét problem op i flere.
+- Medtag kun problemer og behandlinger, der er aktive ved seneste notat ({{ notes[-1].date }}). Seponeret behandling medtages kun, hvis den er stoppet pga. bivirkninger eller manglende effekt og derfor har betydning for den videre behandling.
+- Brug kun oplysninger fra <patient_context> og <deterministic_lab_flags> (regel 2). Et problem, der ikke kan underbygges med mindst ét note_id, må ikke medtages.
+- Værdier med status "data_error" må ikke danne grundlag for et problem (regel 4).
+- "note_refs" skal indeholde de note_id'er, hvor problemet eller behandlingen er beskrevet (regel 3).
+- Datoer angives som ÅÅÅÅ-MM-DD. Er en dato ukendt, bruges null.
+{% if with_query %}
+- "query" er en søgetekst til retningslinjerne. Den skal være generel og formuleret som en overskrift i en klinisk retningslinje, fx "behandling af albuminuri ved type 1-diabetes". Den må IKKE indeholde note_id'er, datoer, målte værdier, navne eller andre patientspecifikke oplysninger.
+{% endif %}
+
+Tilladte værdier for "kind":
+- "problem": klinisk problem, fx utilstrækkelig glykæmisk kontrol eller hyppige hypoglykæmier
+- "komplikation": diabetisk senkomplikation, fx nefropati, retinopati eller neuropati
+- "komorbiditet": anden sygdom af betydning for diabetesbehandlingen
+- "behandling": aktiv eller relevant seponeret behandling (lægemiddel, pumpe, sensor m.m.)
+
+Svar KUN med en JSON-liste i dette format og ingen anden tekst:
+[{"kind": "problem" | "komplikation" | "komorbiditet" | "behandling",
+  "name": "kort dansk betegnelse",
+  "start": "ÅÅÅÅ-MM-DD" | null,
+  "stop": "ÅÅÅÅ-MM-DD" | null,
+  "reason_stop": "..." | null,
+  "note_refs": ["note_id", ...]{% if with_query %},
+  "query": "..."{% endif %}}]
+
+Er der ingen aktive problemer, svares med [].

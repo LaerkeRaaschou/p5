@@ -1,0 +1,3 @@
+prompt: extract_problems.j2   # file in prompt/
+with_query: true              # true = strategy A (LLM writes the query), false = strategy B (retrieval_query.j2)
+check: true                   # run the step-4 guideline check per problem (one LLM call each)
