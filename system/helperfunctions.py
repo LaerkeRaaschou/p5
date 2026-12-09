@@ -1,6 +1,7 @@
 import io
-import re
 import json
+import time
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 from hydra.utils import instantiate
@@ -11,7 +12,7 @@ matplotlib.use("Agg")  # no GUI backend – needed when plotting inside a web se
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
-from labs import LAB_HISTORY, REFERENCE, labs_as_of, build_history
+from labs import PLAUSIBLE, labs_as_of, reference_for_sex, text_lab_entries, validate_visit_labs
 from retriever import Dense_embed, BM25, reciprocal_rank_fusion
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -60,27 +61,68 @@ NPU_MAP = {
 TSH_CODE = "ASS00039"   # thyroid screening: TSH only given in result_text
 
 
-def labs_from_journal(doc):
-    """Build {date: {test: {'value', 'unit'}}} from the lab results in the journal notes."""
+def _lab_entries(note):
+    """Yield (test, value, unit) for every mappable lab result in one note."""
+    for lab in note.get("labs") or []:
+        if lab["code"] == TSH_CODE:
+            if lab.get("value") is not None:
+                yield "TSH", lab["value"], lab.get("unit")
+            elif lab.get("result_text"):
+                yield from (entry for entry in text_lab_entries(lab["result_text"]) if entry[0] == "TSH")
+        elif lab["code"] in NPU_MAP and lab.get("value") is not None:
+            yield NPU_MAP[lab["code"]], lab["value"], lab.get("unit")
+
+
+def journal_lab_visits(doc):
+    """Return each note's text and structured measurements in date order."""
+    return [(note["note_id"], note["date"], note.get("text") or "", list(_lab_entries(note)))
+            for note in sorted(doc["notes"], key=lambda n: n["date"])]
+
+
+def labs_from_journal(doc, visits=None):
+    """Keep the last result per date and test along with its source measurement."""
+    if visits is None:
+        visits = journal_lab_visits(doc)
     history = {}
-    for note in doc["notes"]:
-        for lab in note.get("labs") or []:
-            if lab["code"] == TSH_CODE and lab.get("result_text"):
-                m = re.search(r"TSH\s*([\d.,]+)", lab["result_text"])
-                if m:
-                    history.setdefault(note["date"], {})["TSH"] = {
-                        "value": float(m.group(1).replace(",", ".")), "unit": "mIU/L"}
-                continue
-            key = NPU_MAP.get(lab["code"])
-            if key and lab.get("value") is not None:
-                history.setdefault(note["date"], {})[key] = {"value": lab["value"], "unit": lab["unit"]}
+    for note_id, date, _, entries in visits:
+        for index, (test, value, unit) in enumerate(entries):
+            history.setdefault(date, {})[test] = {
+                "value": value, "unit": unit, "measurement": (note_id, date, index),
+            }
     return history
 
 
 def get_labs(cfg, doc, as_of=None):
     """Lab overview as of a date (ISO 'YYYY-MM-DD'); None = newest.
     Returns {'rows', 'dates', 'selected', 'older', 'newer', 'history'}."""
-    return labs_as_of(labs_from_journal(doc), REFERENCE, as_of)
+    visits = journal_lab_visits(doc)
+    reference = reference_for_sex(doc.get("sex"))
+    history = labs_from_journal(doc, visits)
+    overview = labs_as_of(history, reference, as_of)
+    warnings = {}
+    for flag in validate_visit_labs(visits, reference):
+        status = flag["status"]
+        detail = flag["detail"]
+        if status == "conflict_detected":
+            value = f'{flag["value"]} {flag["unit"]}'
+            compared = flag["compared_values"]
+            if flag["source"] == "free text":
+                detail = f"Free text: {value} · Lab result: {compared}"
+            else:
+                detail = f"Lab result: {value} · Other result on the same date: {compared}"
+        elif status == "review_required":
+            lo, hi = PLAUSIBLE[flag["test"]]
+            unit = reference[flag["test"]]["unit"]
+            detail = f"{detail} · Plausible range: {lo:g}–{hi:g} {unit}"
+        for measurement in flag.get("measurements", []):
+            details = warnings.setdefault(measurement, {}).setdefault(status, [])
+            if detail not in details:
+                details.append(detail)
+
+    for row in overview["rows"]:
+        entry = history.get(row["date"], {}).get(row["test"], {})
+        row["warnings"] = warnings.get(entry.get("measurement"), {})
+    return overview
 
 
 def plot_lab(hist, selected=None):
@@ -132,17 +174,31 @@ def load_retrievers(cfg, diabetes_type, device):
     dense = Dense_embed(Path(cfg.retriever.datapath) / diabetes_type, cfg.retriever.dense.embedder, device)
     return bm, dense
 
-def retrieve(cfg, query, bm, dense):
-    results = []
+@contextmanager
+def timed(timings, name):
+    start = time.perf_counter()
+    try:
+        yield
+    finally:
+        timings[name] = timings.get(name, 0) + (time.perf_counter() - start) * 1000
+
+
+def retrieve(cfg, query, bm, dense, timings=None):
+    if timings is None:
+        timings = {}
 
     # Get top candidate ids
-    bm_ids    = [c.id for c, s in bm.search(query, k=cfg.retriever.bm25.top) if s > cfg.retriever.bm25.threshold] # drop 0 scored as they dont carry information
-    dense_ids = [c.id for c, s in dense.search(query, k=cfg.retriever.dense.top) if s > cfg.retriever.dense.threshold]
+    with timed(timings, "bm25"):
+        bm_ids = [c.id for c, s in bm.search(query, k=cfg.retriever.bm25.top) if s > cfg.retriever.bm25.threshold]
+    with timed(timings, "dense"):
+        dense_ids = [c.id for c, s in dense.search(query, k=cfg.retriever.dense.top) if s > cfg.retriever.dense.threshold]
 
     # Sort hits based on rank between the two retrieval methods
-    scored, ids = reciprocal_rank_fusion(bm_ids, dense_ids)
-    by_id = {c.id: c for c in bm.chunks}
-    return [(by_id[i], s) for i, s in scored[:cfg.retriever.finalk]] 
+    with timed(timings, "rank_fusion"):
+        scored, _ = reciprocal_rank_fusion(bm_ids, dense_ids)
+        by_id = {c.id: c for c in bm.chunks}
+        results = [(by_id[i], s) for i, s in scored[:cfg.retriever.finalk]]
+    return results
 
 def length_of_summary(summary):
     return len(summary.split())

@@ -12,42 +12,53 @@ from fastapi.templating import Jinja2Templates
 import torch
 
 from helperfunctions import load_sample, get_patient, get_labs, get_journal, retrieve, plot_lab, load_retrievers, length_of_summary
+from helperfunctions import timed
 from inference import LLM
 from prompts import (build_lab_flags, build_summary_prompt, build_extract_prompt,
                      parse_extract_response, build_check_prompt, parse_check_response)
 from labs import LAB_HISTORY, REFERENCE, labs_as_of
 
-import time, json, logging
-from contextlib import contextmanager
-torch.mps.empty_cache()
+import logging
+import math
+if torch.backends.mps.is_available():
+    torch.mps.empty_cache()
 log = logging.getLogger("uvicorn.error")   # shows up in the uvicorn console
 
 # Load configs, pass to other functions called
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    with initialize(config_path="cfg", version_base=None):
-        cfg = compose(config_name="config")
-    app.state.cfg = cfg
-    app.state.retrievers = {t: load_retrievers(cfg, t, cfg.retriever.dense.device) for t in ("t1d", "t2d")}  # BM25 + Dense
+    timings = {}
+    with timed(timings, "startup"):
+        with timed(timings, "config_load"):
+            with initialize(config_path="cfg", version_base=None):
+                cfg = compose(config_name="config")
+        app.state.cfg = cfg
+        app.state.retrievers = {}
+        for diabetes_type in ("t1d", "t2d"):       # BM25 + Dense
+            with timed(timings, f"retriever_load_{diabetes_type}"):
+                app.state.retrievers[diabetes_type] = load_retrievers(cfg, diabetes_type, cfg.retriever.dense.device)
 
-    app.state.linker = None
-    if cfg.use_ontology:
-        from clinical_preprocess.module_1b_linker import DanskKliniskEntitetsLinker   # import only when used
-        app.state.linker = DanskKliniskEntitetsLinker(
-            base_dir / "clinical_preprocess/ontologi_data/dansk_med_ontologi.json")
-    app.state.entity_cache = {}
+        app.state.linker = None
+        if cfg.use_ontology:
+            with timed(timings, "ontology_load"):
+                from clinical_preprocess.module_1b_linker import DanskKliniskEntitetsLinker   # import only when used
+                app.state.linker = DanskKliniskEntitetsLinker(
+                    base_dir / "clinical_preprocess/ontologi_data/dansk_med_ontologi.json")
+        app.state.entity_cache = {}
 
-    app.state.llm, app.state.llm_error = None, None
-    try:
-        app.state.llm = LLM(cfg.llm.model, cfg.llm.max_new_tokens,
-                            prefill_chunk_size=cfg.llm.get("prefill_chunk_size", 1024), device=cfg.llm.device)
-    except Exception as e:                      # the page still works without the model
-        log.exception("Could not load the LLM")
-        app.state.llm_error = f"Sprogmodellen kunne ikke indlæses: {e}"
-    app.state.summary_cache = {}
-    app.state.problem_cache = {}                # step 3.c - extracted problem list per patient
-    app.state.check_cache = {}                  # step 4   - verdict per problem + chunks
+        app.state.llm, app.state.llm_error = None, None
+        try:
+            with timed(timings, "llm_load"):
+                app.state.llm = LLM(cfg.llm.model, cfg.llm.max_new_tokens,
+                                    prefill_chunk_size=cfg.llm.get("prefill_chunk_size", 1024), device=cfg.llm.device)
+        except Exception as e:                  # the page still works without the model
+            log.exception("Could not load the LLM")
+            app.state.llm_error = f"Sprogmodellen kunne ikke indlæses: {e}"
+        app.state.summary_cache = {}
+        app.state.problem_cache = {}            # step 3.c - extracted problem list per patient
+        app.state.check_cache = {}              # step 4   - verdict per problem + chunks
 
+    log.info("Startup timings: %s", server_timing(timings))
     yield
 
 
@@ -65,7 +76,7 @@ templates = Jinja2Templates(directory=base_dir / "templates") # Set path to html
 # Render markdown (incl. tables) in templates: {{ text | markdown }}
 # html=False escapes raw HTML in the source text; breaks=True keeps single line breaks
 from markdown_it import MarkdownIt
-from markupsafe import Markup
+from markupsafe import Markup, escape
 
 md = MarkdownIt("commonmark", {"html": False, "breaks": True}).enable("table")
 
@@ -74,64 +85,85 @@ def render_markdown(text):
 
 templates.env.filters["markdown"] = render_markdown
 
-@contextmanager
-def timed(timings: dict, name: str):
-    t0 = time.perf_counter()
-    yield
-    timings[name] = round((time.perf_counter() - t0) * 1000, 1)   # ms
-
 def server_timing(timings):   # shows up in the browser's DevTools → Network → Timing
-    return ", ".join(f"{k};dur={v}" for k, v in timings.items())
+    return ", ".join(f"{k};dur={v:.1f}" for k, v in timings.items())
+
+
+class PatientTiming(BaseModel):
+    patient_to_both_ms: float
+
+
+@app.post("/timing/patient", status_code=204)
+def report_patient_timing(timing: PatientTiming):
+    duration = timing.patient_to_both_ms
+    if not math.isfinite(duration) or duration < 0:
+        raise HTTPException(status_code=422, detail="Invalid patient timing")
+    log.info("Patient total: %s", server_timing({"patient-to-both": duration}))
+    return Response(status_code=204)
+
 
 # When receiving a get request, load open dashboard
 @app.get("/", response_class=HTMLResponse)
 def read_item(request: Request, lab_date: date | None = None, test: str | None = None,
               cfg: DictConfig = Depends(get_cfg)):
-    doc = load_sample(cfg)
-    diabetes_type = doc["diabetes_type"].lower()
-    labs = get_labs(cfg, doc, as_of=lab_date.isoformat() if lab_date else None)
-    return templates.TemplateResponse(
-        request=request, 
-        name="main.html", 
-        context={
-        "patient": get_patient(cfg, doc), 
-        "labs": labs, 
-        "journal": get_journal(doc),
-        "test": test, 
-        "history": labs["history"].get(test) if test else None,
-    })
+    timings = {}
+    with timed(timings, "patient_page"):
+        with timed(timings, "patient_load"):
+            doc = load_sample(cfg)
+        with timed(timings, "lab_overview"):
+            labs = get_labs(cfg, doc, as_of=lab_date.isoformat() if lab_date else None)
+        with timed(timings, "render"):
+            response = templates.TemplateResponse(
+                request=request,
+                name="main.html",
+                context={
+                    "patient": get_patient(cfg, doc),
+                    "labs": labs,
+                    "journal": get_journal(doc),
+                    "test": test,
+                    "history": labs["history"].get(test) if test else None,
+                },
+            )
+    response.headers["Server-Timing"] = server_timing(timings)
+    return response
 
 def doc_key(doc):
     """Cache key: a patient's journal only changes when a new note is added."""
     return (doc["patient_id"], max(n["date"] for n in doc["notes"]))
 
 
-def get_problems(state, cfg, doc, flags):
+def get_problems(state, cfg, doc, flags, timings):
     """Step 3.c: problem list from a separate LLM call (cached per patient + strategy)."""
     with_query = cfg.extract.with_query
     key = (*doc_key(doc), with_query)
     if key not in state.problem_cache:
-        system, user = build_extract_prompt(doc, flags, template=cfg.extract.prompt,
-                                            with_query=with_query)
-        parsed = parse_extract_response(state.llm.generate(system, user), doc, with_query=with_query)
+        with timed(timings, "problem_extract"):
+            system, user = build_extract_prompt(doc, flags, template=cfg.extract.prompt,
+                                                with_query=with_query)
+            parsed = parse_extract_response(state.llm.generate(system, user), doc, with_query=with_query)
         for item, reason in parsed["dropped"]:
             log.info("Dropped extracted item (%s): %s", reason, item)
         if parsed["raw"] is not None:           # unreadable answer: don't cache, so a reload retries
             log.warning("Unreadable problem list from the LLM: %r", parsed["raw"][:500])
             return parsed
         state.problem_cache[key] = parsed
+    else:
+        timings["problem_cache_hit"] = 0
     return state.problem_cache[key]
 
 
-def check_problem(state, doc, flags, item, chunks):
+def check_problem(state, doc, flags, item, chunks, timings):
     """Step 4: guideline check of one problem against its retrieved chunks (cached)."""
     if not chunks:
         return {"vurdering": "ikke_dækket", "kilder": [], "flag": "insufficient_data",
                 "begrundelse": "Ingen relevante uddrag fra retningslinjerne blev fundet."}
     key = (*doc_key(doc), item["kind"], item["name"], tuple(c.id for c, _ in chunks))
     if key not in state.check_cache:
-        system, user = build_check_prompt(item, doc, flags, chunks)   # only the item's notes
-        state.check_cache[key] = parse_check_response(state.llm.generate(system, user), chunks)
+        with timed(timings, "assessment"):
+            system, user = build_check_prompt(item, doc, flags, chunks)   # only the item's notes
+            state.check_cache[key] = parse_check_response(state.llm.generate(system, user), chunks)
+    else:
+        timings["assessment_cache_hit"] = 0
     return state.check_cache[key]
 
 
@@ -140,23 +172,34 @@ def guideline_part(request: Request, cfg: DictConfig = Depends(get_cfg)):
     state = request.app.state
     if state.llm is None: # Is the model loaded correctly, else send error but not crash
         msg = state.llm_error or "Sprogmodellen indlæses stadig – prøv igen om lidt."
-        return HTMLResponse(f"<em>{msg}</em>")
+        return HTMLResponse(f"<em>{escape(msg)}</em>", status_code=503)
 
-    doc = load_sample(cfg, state.linker, state.entity_cache)
-    bm, dense = state.retrievers[doc["diabetes_type"].lower()]
-    flags = build_lab_flags(doc)
+    timings = {}
+    with timed(timings, "guideline"):
+        with timed(timings, "patient_load"):
+            doc = load_sample(cfg, state.linker, state.entity_cache)
+        bm, dense = state.retrievers[doc["diabetes_type"].lower()]
+        with timed(timings, "lab_flags"):
+            flags = build_lab_flags(doc)
 
-    parsed = get_problems(state, cfg, doc, flags)
-    problems = []
-    for item in parsed["items"]:
-        chunks = retrieve(cfg, item["query"], bm, dense)          # one query per problem
-        check = check_problem(state, doc, flags, item, chunks) if cfg.extract.check else None
-        problems.append({"item": item, "chunks": chunks, "check": check})
+        parsed = get_problems(state, cfg, doc, flags, timings)
+        problems = []
+        for item in parsed["items"]:
+            with timed(timings, "retrieval"):
+                chunks = retrieve(cfg, item["query"], bm, dense, timings)  # one query per problem
+            check = check_problem(state, doc, flags, item, chunks, timings) if cfg.extract.check else None
+            problems.append({"item": item, "chunks": chunks, "check": check})
 
-    error = ("Problemlisten fra sprogmodellen kunne ikke læses – genindlæs for at prøve igen."
-             if parsed["raw"] is not None else None)
-    return templates.TemplateResponse(request=request, name="parts/guideline.html",
-                                      context={"problems": problems, "error": error})
+        error = ("Problemlisten fra sprogmodellen kunne ikke læses – genindlæs for at prøve igen."
+                 if parsed["raw"] is not None else None)
+        with timed(timings, "render"):
+            response = templates.TemplateResponse(request=request, name="parts/guideline.html",
+                                                  context={"problems": problems, "error": error},
+                                                  status_code=502 if error else 200)
+    breakdown = server_timing(timings)
+    response.headers["Server-Timing"] = breakdown
+    log.info("Guideline timings (status %d): %s", response.status_code, breakdown)
+    return response
 
 
 @app.get("/part/summary", response_class=HTMLResponse)
@@ -164,22 +207,34 @@ def summary_part(request: Request, cfg: DictConfig = Depends(get_cfg)):
     llm = request.app.state.llm
     if llm is None:
         msg = request.app.state.llm_error or "Sprogmodellen indlæses stadig – prøv igen om lidt."
-        return HTMLResponse(f"<em>{msg}</em>")
+        return HTMLResponse(f"<em>{escape(msg)}</em>", status_code=503)
 
-    doc = load_sample(cfg, request.app.state.linker, request.app.state.entity_cache)
-    key = doc_key(doc)
-    cache = request.app.state.summary_cache
-    if key not in cache:
-        flags = build_lab_flags(doc)
-        system, user = build_summary_prompt(doc, flags, template=cfg.summary.prompt,
-                                            max_words=cfg.summary.length)
-        cache[key] = llm.generate(system, user)
-    summary = cache[key]
-    return templates.TemplateResponse(request=request, name="parts/summary.html",
-                                      context={"summary": summary,
-                                               "word_count": length_of_summary(summary),
-                                               "max_words": cfg.summary.length,
-        },)
+    timings = {}
+    with timed(timings, "summary"):
+        with timed(timings, "patient_load"):
+            doc = load_sample(cfg, request.app.state.linker, request.app.state.entity_cache)
+        key = doc_key(doc)
+        cache = request.app.state.summary_cache
+        if key not in cache:
+            with timed(timings, "lab_flags"):
+                flags = build_lab_flags(doc)
+            with timed(timings, "summary_prompt"):
+                system, user = build_summary_prompt(doc, flags, template=cfg.summary.prompt,
+                                                    max_words=cfg.summary.length)
+            with timed(timings, "summary_generate"):
+                cache[key] = llm.generate(system, user)
+        else:
+            timings["summary_cache_hit"] = 0
+        summary = cache[key]
+        with timed(timings, "render"):
+            response = templates.TemplateResponse(request=request, name="parts/summary.html",
+                                                  context={"summary": summary,
+                                                           "word_count": length_of_summary(summary),
+                                                           "max_words": cfg.summary.length})
+    breakdown = server_timing(timings)
+    response.headers["Server-Timing"] = breakdown
+    log.info("Summary timings (status %d): %s", response.status_code, breakdown)
+    return response
 
 # Lab history chart shown in the popup: <img src="/lab_plot/{test}?selected=...">
 @app.get("/lab_plot/{test}")

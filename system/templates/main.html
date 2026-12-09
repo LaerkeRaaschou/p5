@@ -4,20 +4,6 @@
         <title>Diabetes diagnostic tool</title>
         <link rel="stylesheet" href="{{ url_for('static', path='css/styles.css') }}">
     </head>
-    <script>
-        document.querySelectorAll("[data-src]").forEach(async (el) => {
-        const t0 = performance.now();
-        try {
-            const r = await fetch(el.dataset.src);
-            if (!r.ok) throw new Error(r.status);
-            el.innerHTML = await r.text();
-        } catch (e) {
-            el.innerHTML = "<em>Kunne ikke hentes (" + e.message + ")</em>";
-        }
-        el.classList.remove("loading");
-        console.log(el.dataset.src, Math.round(performance.now() - t0), "ms");
-        });
-    </script>
     <body>
         <div class="dashboard">
 
@@ -42,7 +28,7 @@
                     <img src="{{ url_for('static', path='img/ai_star.png') }}" alt="type" style="width:25px;height:25px;">
                 </div>
                 <h2 style="margin-top: 1rem; margin-left: 3rem;">Overblik</h2>
-                <div data-src="/part/summary" class="loading">Genererer opsummering…</div>
+                <div data-panel="summary" data-src="/part/summary" class="loading">Genererer opsummering…</div>
             </div>
 
             <!-- Box listing the typical labs for the patient, you can click on one to see a longer history.-->
@@ -86,7 +72,18 @@
                     <td class="lab-value">
                         {% if row.display_value is not none %}
                             {{ row.display_value }} {{ row.unit }}
-                            {% if row.flag %}<span class="lab-flag">{{ row.flag }}</span>{% endif %}
+                            {% if row.flag %}
+                                {% set direction = "Above reference" if row.status == "high" else "Below reference" %}
+                                <span class="lab-flag" role="img" aria-label="{{ direction }}" title="{{ direction }}">{{ row.flag }}</span>
+                            {% endif %}
+                            {% if row.warnings.get("conflict_detected") %}
+                                {% set detail = row.warnings["conflict_detected"] | join(" · ") %}
+                                <span class="lab-flag lab-conflict" role="img" aria-label="Contradiction. {{ detail }}" title="{{ detail }}">≠</span>
+                            {% endif %}
+                            {% if row.warnings.get("review_required") %}
+                                {% set detail = row.warnings["review_required"] | join(" · ") %}
+                                <span class="lab-flag lab-review" role="img" aria-label="{{ detail }}" title="{{ detail }}">⚠</span>
+                            {% endif %}
                             {% if row.from_older %}<span class="lab-date">({{ row.date }})</span>{% endif %}
                         {% else %}
                             <span class="lab-date">no result</span>
@@ -106,7 +103,12 @@
                 <div class="lab-legend">
                     <span class="item"><span class="lab-swatch lab-in-range"></span>Within reference</span>
                     <span class="item"><span class="lab-swatch lab-out-range"></span>Outside reference</span>
+                    <span class="item"><span class="lab-swatch lab-indeterminate"></span>Indeterminate</span>
                     <span class="item"><span class="lab-swatch lab-missing"></span>Not measured on {{ labs.selected }}</span>
+                    <span class="item"><span class="lab-flag" aria-hidden="true">↑</span> Above reference</span>
+                    <span class="item"><span class="lab-flag" aria-hidden="true">↓</span> Below reference</span>
+                    <span class="item"><span class="lab-flag lab-conflict" aria-hidden="true">≠</span> Contradiction</span>
+                    <span class="item"><span class="lab-flag lab-review" aria-hidden="true">⚠</span> Implausible value, verify result</span>
                 </div>
                 {% endif %}
             </div>
@@ -114,7 +116,7 @@
             <!-- Box filled with relevant treatment guidelines found by the RAG system based on the patient history -->
             <div class="guideline">
                 <h2>Retningslinjer</h2>
-                <div data-src="/part/guideline" class="loading">Henter retningslinjer…</div>
+                <div data-panel="guideline" data-src="/part/guideline" class="loading">Henter retningslinjer…</div>
             </div>
             <div class="journal">
                 <h2>Journal</h2>
@@ -189,7 +191,7 @@
                         <td>{{ p.date }}</td>
                         <td>{{ p.raw }} {{ history.unit }}</td>
                         <td class="st-{{ p.status }}">
-                            {{ {"normal": "Normal", "high": "High ↑", "low": "Low ↓"}.get(p.status, "Not evaluated") }}
+                            {{ {"normal": "Normal", "high": "High ↑", "low": "Low ↓", "indeterminate": "Indeterminate"}.get(p.status, "Not evaluated") }}
                         </td>
                     </tr>
                     {% endfor %}
@@ -198,18 +200,51 @@
         </div>
         {% endif %}
         <script>
-        document.querySelectorAll("[data-src]").forEach(async (el) => {
-        const t0 = performance.now();
-        try {
-            const r = await fetch(el.dataset.src);
-            if (!r.ok) throw new Error(r.status);
-            el.innerHTML = await r.text();
-        } catch (e) {
-            el.innerHTML = "<em>Kunne ikke hentes (" + e.message + ")</em>";
+        async function loadPatientPanels() {
+            const panels = document.querySelectorAll("[data-panel]");
+            const timings = [];
+            let completed = 0;
+            let readyAt = 0;
+            for (const el of panels) {
+                const panel = el.dataset.panel;
+                const start = performance.now();
+                try {
+                    const response = await fetch(el.dataset.src, {cache: "no-store"});
+                    if (response.status === 502 || response.status === 503) {
+                        el.innerHTML = await response.text();
+                        continue;
+                    }
+                    if (!response.ok) throw new Error(response.status);
+                    el.innerHTML = await response.text();
+                    readyAt = performance.now();
+                    const request = performance.measure(`${panel}-panel`, {start, end: readyAt});
+                    const patient = performance.measure(`patient-to-${panel}`, {start: 0, end: readyAt});
+                    timings.push({panel, requestMs: Math.round(request.duration), patientMs: Math.round(patient.duration)});
+                    completed++;
+                } catch (e) {
+                    const message = document.createElement("em");
+                    message.textContent = "Kunne ikke hentes (" + e.message + ")";
+                    el.replaceChildren(message);
+                    console.error(panel, e);
+                } finally {
+                    el.classList.remove("loading");
+                }
+            }
+            if (completed === panels.length && completed > 0) {
+                const total = performance.measure("patient-to-both", {start: 0, end: readyAt});
+                timings.push({panel: "both", patientMs: Math.round(total.duration)});
+                fetch("/timing/patient", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({patient_to_both_ms: total.duration}),
+                    keepalive: true
+                }).then(response => {
+                    if (!response.ok) throw new Error(response.status);
+                }).catch(error => console.warn("Could not report patient timing", error));
+            }
+            console.table(timings);
         }
-        el.classList.remove("loading");
-        console.log(el.dataset.src, Math.round(performance.now() - t0), "ms");  // end-to-end time
-        });
+        loadPatientPanels();
         </script>
     </body>
 </html>

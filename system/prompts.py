@@ -18,8 +18,8 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
-from labs import REFERENCE, check_test
-from helperfunctions import NPU_MAP, TSH_CODE
+from labs import reference_for_sex, validate_visit_labs
+from helperfunctions import journal_lab_visits
 
 PROMPT_DIR = Path(__file__).resolve().parent / "prompt"
 
@@ -92,58 +92,9 @@ def notes_for_item(doc, item):
 # DETERMINISTIC LAB FLAGS (no LLM)
 # =====================================================================
 
-# Values outside these limits are physically impossible / almost certainly a unit error
-PLAUSIBLE = {
-    "HbA1c": (15, 200), "Cholesterol": (0.5, 30), "LDL": (0.1, 25), "HDL": (0.1, 6),
-    "Triglycerides": (0.1, 60), "Creatinine": (10, 2000), "eGFR": (1, 200),
-    "UACR": (0, 1000), "Potassium": (1.5, 9), "Sodium": (100, 180),
-    "Hemoglobin": (2, 15), "Vitamin_B12": (20, 3000), "TSH": (0.001, 200),
-}
-
-
-def _lab_entries(doc):
-    """Yield (note_id, date, test, value, unit) for every mappable lab result in the journal."""
-    for n in doc["notes"]:
-        for lab in n.get("labs") or []:
-            if lab["code"] == TSH_CODE and lab.get("result_text"):
-                m = re.search(r"TSH\s*([\d.,]+)", lab["result_text"])
-                if m:
-                    yield n["note_id"], n["date"], "TSH", float(m.group(1).replace(",", ".")), "mIU/L"
-            elif NPU_MAP.get(lab["code"]) and lab.get("value") is not None:
-                yield n["note_id"], n["date"], NPU_MAP[lab["code"]], lab["value"], lab["unit"]
-
-
 def build_lab_flags(doc):
-    """Rule 4, done in code: out_of_range, data_error and conflict_detected.
-    Returns a list of dicts (also usable in the UI)."""
-    flags = []
-    seen = {}   # (date, test) -> first value, to detect same-day conflicts
-
-    for note_id, d, test, value, unit in sorted(_lab_entries(doc), key=lambda e: e[1]):
-        ref = REFERENCE.get(test)
-        if ref is None:
-            continue
-        res = check_test(test, {"value": value, "unit": unit}, ref)
-        base = {"note_id": note_id, "date": d, "test": test, "value": value, "unit": unit,
-                "reference": f'{ref["value"]} {ref["unit"]}'}
-
-        lo, hi = PLAUSIBLE.get(test, (None, None))
-        num = res.get("value")
-        if res.get("unit_status") == "mismatch" or (
-                num is not None and lo is not None and not lo <= num <= hi):
-            flags.append({**base, "status": "data_error",
-                          "detail": res.get("note") or "urealistisk værdi"})
-            continue
-
-        if (d, test) in seen and seen[(d, test)] != value:
-            flags.append({**base, "status": "conflict_detected",
-                          "detail": f"anden værdi {seen[(d, test)]} samme dato"})
-        seen.setdefault((d, test), value)
-
-        if res["status"] in ("high", "low"):
-            flags.append({**base, "status": "out_of_range",
-                          "detail": "over reference" if res["status"] == "high" else "under reference"})
-    return flags
+    """Build deterministic Rule 4 flags for the summary prompt."""
+    return validate_visit_labs(journal_lab_visits(doc), reference_for_sex(doc.get("sex")))
 
 
 # =====================================================================

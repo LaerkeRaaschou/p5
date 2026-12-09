@@ -123,11 +123,14 @@ div {
 .lab-test { font-weight: 600; }
 .lab-ref  { display: block; color: var(--muted); font-size: 0.85em; }
 .lab-flag { font-weight: 700; }
+.lab-conflict { color: #6b21a8; }
+.lab-review { color: #92400e; }
 .lab-date { color: var(--muted); font-size: 0.85em; }
 .lab-note { color: var(--muted); font-size: 0.8em; }
 
 .lab-in-range  td { background: #e7f6ec; }
 .lab-out-range td { background: #fdecec; }
+.lab-indeterminate td { background: #f3f4f6; }
 .lab-missing   td { background: #f1eafb; }
 
 .lab-legend { margin: 4px 2% 2%; font-size: 0.85em; color: #374151; line-height: 1.6; }
@@ -135,6 +138,7 @@ div {
 .lab-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
 .lab-swatch.lab-in-range  { background: var(--ok); }
 .lab-swatch.lab-out-range { background: var(--bad); }
+.lab-swatch.lab-indeterminate { background: var(--muted); }
 .lab-swatch.lab-missing   { background: var(--missing); }
 
 /* ---------- Lab history popup ---------- */
@@ -164,7 +168,7 @@ div {
 .lab-hist-table th { color: #000; }
 .lab-hist-table tr.sel td { font-weight: 700; }
 
-.st-normal { color: var(--muted); }
+.st-normal, .st-indeterminate { color: var(--muted); }
 .st-high, .st-low, .st-unknown { color: var(--bad); }
 
 /* Guideline chunks: header + markdown text with tables */
