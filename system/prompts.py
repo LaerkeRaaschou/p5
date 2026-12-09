@@ -150,7 +150,7 @@ def build_lab_flags(doc):
 # VALIDATION OF THE STEP-4 JSON ANSWER
 # =====================================================================
 
-VURDERINGER = {"i_overensstemmelse", "afvigelse", "ikke_dækket"}
+VURDERINGER = {"dækket", "afvigelse", "ikke_dækket"}
 
 
 def parse_check_response(text, chunks):
