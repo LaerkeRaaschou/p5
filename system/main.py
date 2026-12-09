@@ -6,12 +6,12 @@ from contextlib import asynccontextmanager
 from omegaconf import DictConfig
 from hydra import compose, initialize
 from fastapi import FastAPI, Request, HTTPException, Depends
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse, Response, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 import torch
 
-from helperfunctions import load_sample, get_patient, get_labs, get_journal, retrieve, plot_lab, load_retrievers, length_of_summary
+from helperfunctions import load_sample, load_patient, index_patients, get_patient, get_labs, get_journal, retrieve, plot_lab, load_retrievers, length_of_summary
 from helperfunctions import timed
 from inference import LLM
 from prompts import (build_lab_flags, build_summary_prompt, build_extract_prompt,
@@ -33,6 +33,9 @@ async def lifespan(app: FastAPI):
             with initialize(config_path="cfg", version_base=None):
                 cfg = compose(config_name="config")
         app.state.cfg = cfg
+        app.state.patients = index_patients(cfg)                # {patient_id: path to journal}
+        app.state.default_patient = load_sample(cfg)["patient_id"]
+        log.info("Patients: %s (default %s)", ", ".join(app.state.patients), app.state.default_patient)
         app.state.retrievers = {}
         for diabetes_type in ("t1d", "t2d"):       # BM25 + Dense
             with timed(timings, f"retriever_load_{diabetes_type}"):
@@ -102,14 +105,31 @@ def report_patient_timing(timing: PatientTiming):
     return Response(status_code=204)
 
 
-# When receiving a get request, load open dashboard
-@app.get("/", response_class=HTMLResponse)
-def read_item(request: Request, lab_date: date | None = None, test: str | None = None,
+def get_doc(request: Request, patient_id: str, with_entities: bool = True):
+    """Journal for the patient in the URL. Unknown id -> 404."""
+    state = request.app.state
+    path = state.patients.get(patient_id)
+    if path is None:
+        raise HTTPException(status_code=404, detail=f"Ukendt patient: {patient_id}")
+    if with_entities:
+        return load_patient(path, state.linker, state.entity_cache)
+    return load_patient(path)
+
+
+# Front page: go to the default patient (cfg.patient.path)
+@app.get("/")
+def index(request: Request):
+    return RedirectResponse(url=f"/patient/{request.app.state.default_patient}")
+
+
+# When receiving a get request, load open dashboard for one patient
+@app.get("/patient/{patient_id}", response_class=HTMLResponse)
+def read_item(request: Request, patient_id: str, lab_date: date | None = None, test: str | None = None,
               cfg: DictConfig = Depends(get_cfg)):
     timings = {}
     with timed(timings, "patient_page"):
         with timed(timings, "patient_load"):
-            doc = load_sample(cfg)
+            doc = get_doc(request, patient_id, with_entities=False)
         with timed(timings, "lab_overview"):
             labs = get_labs(cfg, doc, as_of=lab_date.isoformat() if lab_date else None)
         with timed(timings, "render"):
@@ -117,6 +137,7 @@ def read_item(request: Request, lab_date: date | None = None, test: str | None =
                 request=request,
                 name="main.html",
                 context={
+                    "patient_id": patient_id,
                     "patient": get_patient(cfg, doc),
                     "labs": labs,
                     "journal": get_journal(doc),
@@ -167,8 +188,8 @@ def check_problem(state, doc, flags, item, chunks, timings):
     return state.check_cache[key]
 
 
-@app.get("/part/guideline", response_class=HTMLResponse)
-def guideline_part(request: Request, cfg: DictConfig = Depends(get_cfg)):
+@app.get("/patient/{patient_id}/part/guideline", response_class=HTMLResponse)
+def guideline_part(request: Request, patient_id: str, cfg: DictConfig = Depends(get_cfg)):
     state = request.app.state
     if state.llm is None: # Is the model loaded correctly, else send error but not crash
         msg = state.llm_error or "Sprogmodellen indlæses stadig – prøv igen om lidt."
@@ -177,7 +198,7 @@ def guideline_part(request: Request, cfg: DictConfig = Depends(get_cfg)):
     timings = {}
     with timed(timings, "guideline"):
         with timed(timings, "patient_load"):
-            doc = load_sample(cfg, state.linker, state.entity_cache)
+            doc = get_doc(request, patient_id)
         bm, dense = state.retrievers[doc["diabetes_type"].lower()]
         with timed(timings, "lab_flags"):
             flags = build_lab_flags(doc)
@@ -202,8 +223,8 @@ def guideline_part(request: Request, cfg: DictConfig = Depends(get_cfg)):
     return response
 
 
-@app.get("/part/summary", response_class=HTMLResponse)
-def summary_part(request: Request, cfg: DictConfig = Depends(get_cfg)):
+@app.get("/patient/{patient_id}/part/summary", response_class=HTMLResponse)
+def summary_part(request: Request, patient_id: str, cfg: DictConfig = Depends(get_cfg)):
     llm = request.app.state.llm
     if llm is None:
         msg = request.app.state.llm_error or "Sprogmodellen indlæses stadig – prøv igen om lidt."
@@ -212,7 +233,7 @@ def summary_part(request: Request, cfg: DictConfig = Depends(get_cfg)):
     timings = {}
     with timed(timings, "summary"):
         with timed(timings, "patient_load"):
-            doc = load_sample(cfg, request.app.state.linker, request.app.state.entity_cache)
+            doc = get_doc(request, patient_id)
         key = doc_key(doc)
         cache = request.app.state.summary_cache
         if key not in cache:
@@ -236,10 +257,11 @@ def summary_part(request: Request, cfg: DictConfig = Depends(get_cfg)):
     log.info("Summary timings (status %d): %s", response.status_code, breakdown)
     return response
 
-# Lab history chart shown in the popup: <img src="/lab_plot/{test}?selected=...">
-@app.get("/lab_plot/{test}")
-def lab_plot(test: str, selected: str | None = None, cfg: DictConfig = Depends(get_cfg)):
-    doc = load_sample(cfg)
+# Lab history chart shown in the popup: <img src="/patient/{id}/lab_plot/{test}?selected=...">
+@app.get("/patient/{patient_id}/lab_plot/{test}")
+def lab_plot(request: Request, patient_id: str, test: str, selected: str | None = None,
+             cfg: DictConfig = Depends(get_cfg)):
+    doc = get_doc(request, patient_id, with_entities=False)
     hist = get_labs(cfg, doc)["history"].get(test)
     if hist is None:
         raise HTTPException(status_code=404, detail=f"Unknown test: {test}")

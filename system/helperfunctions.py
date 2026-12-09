@@ -21,9 +21,28 @@ MUTED = "#6b7280"
 RED = "#d64545"
 TARGET = 53  # mmol/mol, typical treatment target for type 1
 
+def index_patients(cfg):
+    """{patient_id: path} for every journal (*.json) in the data folder.
+    Only ids found here can be opened from a URL - no file paths come from the browser."""
+    index = {}
+    for path in sorted((BASE_DIR / cfg.data.root).glob("*.json")):
+        try:
+            pid = json.loads(path.read_text(encoding="utf-8")).get("patient_id")
+        except (json.JSONDecodeError, OSError):
+            continue
+        if pid:
+            index[pid] = path
+    return index
+
+
 def load_sample(cfg, linker=None, cache=None):
-    path = BASE_DIR / cfg.data.root / cfg.patient.path
-    doc = json.loads(path.read_text(encoding="utf-8"))
+    """The default patient from cfg.patient.path."""
+    return load_patient(BASE_DIR / cfg.data.root / cfg.patient.path, linker, cache)
+
+
+def load_patient(path, linker=None, cache=None):
+    """Load one patient journal; add ontology entities when a linker is given."""
+    doc = json.loads(Path(path).read_text(encoding="utf-8"))
 
     if linker is not None:
         key = (doc["patient_id"], max(n["date"] for n in doc["notes"]))
@@ -35,9 +54,10 @@ def load_sample(cfg, linker=None, cache=None):
     return doc
 
 def get_patient(cfg, doc):
+    """Header info. The synthetic journals have no name/CPR, so fall back to the patient id."""
     return {
-        "name": "Alberte Kaspers",
-        "cpr": "170399-XXXX",
+        "name": doc.get("name") or doc["patient_id"],
+        "cpr": doc.get("cpr") or "XXXXXX-XXXX",
     }
 
 def get_summary(cfg):

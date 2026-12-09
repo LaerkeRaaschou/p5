@@ -28,7 +28,7 @@
                     <img src="{{ url_for('static', path='img/ai_star.png') }}" alt="type" style="width:25px;height:25px;">
                 </div>
                 <h2 style="margin-top: 1rem; margin-left: 3rem;">Overblik</h2>
-                <div data-panel="summary" data-src="/part/summary" class="loading">Genererer opsummering…</div>
+                <div data-panel="summary" data-src="/patient/{{ patient_id }}/part/summary" class="loading">Genererer opsummering…</div>
             </div>
 
             <!-- Box listing the typical labs for the patient, you can click on one to see a longer history.-->
@@ -116,7 +116,7 @@
             <!-- Box filled with relevant treatment guidelines found by the RAG system based on the patient history -->
             <div class="guideline">
                 <h2>Retningslinjer</h2>
-                <div data-panel="guideline" data-src="/part/guideline" class="loading">Henter retningslinjer…</div>
+                <div data-panel="guideline" data-src="/patient/{{ patient_id }}/part/guideline" class="loading">Henter retningslinjer…</div>
             </div>
             <div class="journal">
                 <h2>Journal</h2>
@@ -179,7 +179,7 @@
                     Reference: {{ history.reference }} {{ history.unit }} · {{ history.points | length }} measurement(s)
                 </div>
                 {% if history.points %}
-                <img class="lab-chart" src="/lab_plot/{{ test }}?selected={{ labs.selected }}"
+                <img class="lab-chart" src="/patient/{{ patient_id }}/lab_plot/{{ test }}?selected={{ labs.selected }}"
                      alt="{{ test }} history">
                 {% else %}
                 <p class="lab-date">Ingen målinger af denne test.</p>
@@ -200,37 +200,40 @@
         </div>
         {% endif %}
         <script>
-        async function loadPatientPanels() {
-            const panels = document.querySelectorAll("[data-panel]");
-            const timings = [];
-            let completed = 0;
-            let readyAt = 0;
-            for (const el of panels) {
-                const panel = el.dataset.panel;
-                const start = performance.now();
-                try {
-                    const response = await fetch(el.dataset.src, {cache: "no-store"});
-                    if (response.status === 502 || response.status === 503) {
-                        el.innerHTML = await response.text();
-                        continue;
-                    }
-                    if (!response.ok) throw new Error(response.status);
+            // Load one panel. Never throws: returns its timing on success, null on 502/503 or error.
+        async function loadPanel(el) {
+            const panel = el.dataset.panel;
+            const start = performance.now();
+            try {
+                const response = await fetch(el.dataset.src, {cache: "no-store"});
+                if (response.status === 502 || response.status === 503) {
                     el.innerHTML = await response.text();
-                    readyAt = performance.now();
-                    const request = performance.measure(`${panel}-panel`, {start, end: readyAt});
-                    const patient = performance.measure(`patient-to-${panel}`, {start: 0, end: readyAt});
-                    timings.push({panel, requestMs: Math.round(request.duration), patientMs: Math.round(patient.duration)});
-                    completed++;
-                } catch (e) {
-                    const message = document.createElement("em");
-                    message.textContent = "Kunne ikke hentes (" + e.message + ")";
-                    el.replaceChildren(message);
-                    console.error(panel, e);
-                } finally {
-                    el.classList.remove("loading");
+                    return null;
                 }
+                if (!response.ok) throw new Error(response.status);
+                el.innerHTML = await response.text();
+                const end = performance.now();
+                const request = performance.measure(`${panel}-panel`, {start, end});
+                const patient = performance.measure(`patient-to-${panel}`, {start: 0, end});
+                return {panel, end, requestMs: Math.round(request.duration), patientMs: Math.round(patient.duration)};
+            } catch (e) {
+                const message = document.createElement("em");
+                message.textContent = "Kunne ikke hentes (" + e.message + ")";
+                el.replaceChildren(message);
+                console.error(panel, e);
+                return null;
+            } finally {
+                el.classList.remove("loading");
             }
-            if (completed === panels.length && completed > 0) {
+        }
+
+        async function loadPatientPanels() {
+            const panels = [...document.querySelectorAll("[data-panel]")];
+            const results = await Promise.all(panels.map(loadPanel));     // all requests sent at once
+            const timings = results.filter(Boolean);
+
+            if (timings.length === panels.length && timings.length > 0) {
+                const readyAt = Math.max(...timings.map(t => t.end));     // both ready = the slowest one
                 const total = performance.measure("patient-to-both", {start: 0, end: readyAt});
                 timings.push({panel: "both", patientMs: Math.round(total.duration)});
                 fetch("/timing/patient", {
@@ -242,7 +245,7 @@
                     if (!response.ok) throw new Error(response.status);
                 }).catch(error => console.warn("Could not report patient timing", error));
             }
-            console.table(timings);
+            console.table(timings.map(({end, ...t}) => t));               // hide the raw 'end' column
         }
         loadPatientPanels();
         </script>

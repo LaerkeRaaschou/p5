@@ -26,10 +26,9 @@ REFERENCE = {
     "Triglycerides":   {"value": "<2.0",     "unit": "mmol/L"},
     # https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/undersoegelser-og-proever/klinisk-biokemi/blodproever/kreatinin/
     "Creatinine":      {"value": "45-105",   "unit": "µmol/L"},
-    # KDIGO 2024. The eGFR limit is the G2/G3a boundary and the UACR limit is the A1/A2 boundary.
-    # https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf#page=11
+    # https://endocrinology.dk/nbv/diabetes-melitus/type-1-diabetes-mellitus/
     "eGFR":            {"value": ">=60",     "unit": "mL/min/1.73m²"},
-    "UACR":            {"value": "<3",       "unit": "mg/mmol"},
+    "UACR":            {"value": "<30",       "unit": "mg/mmol"},
     # https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/undersoegelser-og-proever/klinisk-biokemi/blodproever/kalium/
     "Potassium":       {"value": "3.5-4.4",  "unit": "mmol/L"},
     # https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/undersoegelser-og-proever/klinisk-biokemi/blodproever/natrium/
