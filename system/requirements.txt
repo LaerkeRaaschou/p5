@@ -1,0 +1,23 @@
+# Model and retrieval
+transformers
+accelerate
+sentence-transformers
+chromadb
+bm25s
+PyStemmer
+
+# Web app
+fastapi
+uvicorn[standard]
+jinja2
+markdown-it-py
+markupsafe
+pydantic
+
+# Config
+hydra-core
+omegaconf
+
+# Data and plots
+numpy
+matplotlib

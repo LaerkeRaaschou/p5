@@ -15,4 +15,3 @@ sentence-transformers
 torch
 transformers
 accelerate
-
