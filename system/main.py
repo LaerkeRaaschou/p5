@@ -33,8 +33,8 @@ async def lifespan(app: FastAPI):
             with initialize(config_path="cfg", version_base=None):
                 cfg = compose(config_name="config")
         app.state.cfg = cfg
-        app.state.patients = index_patients(cfg)                # {patient_id: path to journal}
-        app.state.default_patient = load_sample(cfg)["patient_id"]
+        app.state.patients = index_patients(cfg)                # {file name: path to journal}
+        app.state.default_patient = Path(cfg.patient.path).stem  # e.g. "sample"
         log.info("Patients: %s (default %s)", ", ".join(app.state.patients), app.state.default_patient)
         app.state.retrievers = {}
         for diabetes_type in ("t1d", "t2d"):       # BM25 + Dense
@@ -106,14 +106,15 @@ def report_patient_timing(timing: PatientTiming):
 
 
 def get_doc(request: Request, patient_id: str, with_entities: bool = True):
-    """Journal for the patient in the URL. Unknown id -> 404."""
+    """Journal for the file name in the URL (/patient/3 -> 3.json). Unknown name -> 404."""
     state = request.app.state
     path = state.patients.get(patient_id)
     if path is None:
-        raise HTTPException(status_code=404, detail=f"Ukendt patient: {patient_id}")
-    if with_entities:
-        return load_patient(path, state.linker, state.entity_cache)
-    return load_patient(path)
+        raise HTTPException(status_code=404,
+                            detail=f"Ukendt patient: {patient_id}. Mulige: {', '.join(state.patients)}")
+    doc = load_patient(path, state.linker, state.entity_cache) if with_entities else load_patient(path)
+    doc["source"] = patient_id          # file name, used in the cache key
+    return doc
 
 
 # Front page: go to the default patient (cfg.patient.path)
@@ -149,8 +150,9 @@ def read_item(request: Request, patient_id: str, lab_date: date | None = None, t
     return response
 
 def doc_key(doc):
-    """Cache key: a patient's journal only changes when a new note is added."""
-    return (doc["patient_id"], max(n["date"] for n in doc["notes"]))
+    """Cache key: file name + newest note date. The file name (not patient_id) keeps two test
+    files with the same patient_id from sharing a cached summary."""
+    return (doc.get("source", doc["patient_id"]), max(n["date"] for n in doc["notes"]))
 
 
 def get_problems(state, cfg, doc, flags, timings):
