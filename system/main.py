@@ -24,6 +24,15 @@ if torch.backends.mps.is_available():
     torch.mps.empty_cache()
 log = logging.getLogger("uvicorn.error")   # shows up in the uvicorn console
 
+def make_llm(cfg):
+    if cfg.llm.get("provider", "local") == "gemini":
+        from gemini_llm import GeminiLLM          # only imported when used
+        return GeminiLLM(cfg.llm.model, cfg.llm.max_new_tokens,
+                         thinking_level=cfg.llm.get("thinking_level", "LOW"))
+    return LLM(cfg.llm.model, cfg.llm.max_new_tokens,
+               prefill_chunk_size=cfg.llm.get("prefill_chunk_size", 1024),
+               device=cfg.llm.get("device"))
+
 # Load configs, pass to other functions called
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -52,8 +61,7 @@ async def lifespan(app: FastAPI):
         app.state.llm, app.state.llm_error = None, None
         try:
             with timed(timings, "llm_load"):
-                app.state.llm = LLM(cfg.llm.model, cfg.llm.max_new_tokens,
-                                    prefill_chunk_size=cfg.llm.get("prefill_chunk_size", 1024), device=cfg.llm.device)
+                app.state.llm = make_llm(cfg)
         except Exception as e:                  # the page still works without the model
             log.exception("Could not load the LLM")
             app.state.llm_error = f"Sprogmodellen kunne ikke indlæses: {e}"
@@ -217,8 +225,9 @@ def guideline_part(request: Request, patient_id: str, cfg: DictConfig = Depends(
                  if parsed["raw"] is not None else None)
         with timed(timings, "render"):
             response = templates.TemplateResponse(request=request, name="parts/guideline.html",
-                                                  context={"problems": problems, "error": error},
-                                                  status_code=502 if error else 200)
+                                                  context={"problems": problems, "error": error,
+                                                           "model": state.llm.model_name},
+                                                            status_code=502 if error else 200)
     breakdown = server_timing(timings)
     response.headers["Server-Timing"] = breakdown
     log.info("Guideline timings (status %d): %s", response.status_code, breakdown)
@@ -251,13 +260,12 @@ def summary_part(request: Request, patient_id: str, cfg: DictConfig = Depends(ge
         summary = cache[key]
         with timed(timings, "render"):
             response = templates.TemplateResponse(request=request, name="parts/summary.html",
-                                                  context={"summary": summary,
-                                                           "word_count": length_of_summary(summary),
-                                                           "max_words": cfg.summary.length})
-    breakdown = server_timing(timings)
-    response.headers["Server-Timing"] = breakdown
-    log.info("Summary timings (status %d): %s", response.status_code, breakdown)
-    return response
+                                                  context={"summary": summary,"word_count": length_of_summary(summary), 
+                                                           "max_words": cfg.summary.length, "model": llm.model_name})
+        breakdown = server_timing(timings)
+        response.headers["Server-Timing"] = breakdown
+        log.info("Summary timings (status %d): %s", response.status_code, breakdown)
+        return response
 
 # Lab history chart shown in the popup: <img src="/patient/{id}/lab_plot/{test}?selected=...">
 @app.get("/patient/{patient_id}/lab_plot/{test}")
