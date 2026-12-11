@@ -1,0 +1,19 @@
+
+
+pipeline {
+    agent { label '"GPU Worker 1"' }  
+    stages {
+        stage('Checkout') { steps { checkout scm } }
+        stage('Build') { steps { sh 'docker build -f deployment/Dockerfile -t p5-system system' } }
+        stage('Deploy') {
+            steps {
+                sh '''
+                    docker rm -f p5-system || true
+                    docker run -d --name p5-system --restart unless-stopped --gpus all \
+                        -p 8600:8000 -v p5_hf_cache:/models p5-system
+                    echo "Website: http://$(hostname -I | awk '{print $1}'):8600"
+                '''
+            }
+        }
+    }
+}
