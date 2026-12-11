@@ -14,16 +14,36 @@
 
     <p class="lab-date">Søgning ({{ p.item.query_source }}): „{{ p.item.query }}“ · noter: {{ p.item.note_refs | join(", ") }}</p>
 
-    {% for chunk, score in p.chunks %}
+    {% macro show_chunk(chunk, score) %}
     <div class="guideline-chunk">
         {% if chunk.heading_path %}<h4 class="guideline-heading">{{ chunk.heading_path }}</h4>{% endif %}
         <div class="guideline-text">{{ chunk.text | markdown }}</div>
         <a href="{{ chunk.url }}" target="_blank">Kilde</a>
         <span class="lab-date">{{ chunk.id }} · RRF {{ "%.4f"|format(score) }}</span>
     </div>
+    <p class="model-footer">
+        {% if p.check and p.check.get("raw") is none and p.check.flag == "insufficient_data" and not p.chunks %}
+            Ingen modelvurdering (ingen uddrag fundet) · problem udtrukket af {{ model }}
+        {% else %}
+            Udtrukket og vurderet af {{ model }}
+        {% endif %}
+    </p>
+    </div>
+    {% endmacro %}
+
+    {% if p.chunks %}
+        {{ show_chunk(*p.chunks[0]) }}
+        {% if p.chunks | length > 1 %}
+        <details class="more-chunks">
+            <summary>Vis {{ p.chunks | length - 1 }} flere uddrag</summary>
+            {% for chunk, score in p.chunks[1:] %}
+                {{ show_chunk(chunk, score) }}
+            {% endfor %}
+        </details>
+        {% endif %}
     {% else %}
     <p>Ingen relevante retningslinjer fundet.</p>
-    {% endfor %}
+    {% endif %}
 </div>
 {% else %}
 {% if not error %}<p>Ingen aktive problemer fundet i journalen.</p>{% endif %}
@@ -37,4 +57,5 @@
   .verdict-afvigelse { border-color: #d64545; }
   .verdict-ikke_dækket { border-color: #f59e0b; }
   .verdict-flag { margin-left: .5rem; font-size: .8em; color: #d64545; }
+  .model-footer { font-size: .8em; color: #666; text-align: right; margin-top: .5rem; }
 </style>

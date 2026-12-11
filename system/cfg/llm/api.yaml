@@ -1,0 +1,4 @@
+provider: gemini
+model: gemini-4-neon          # or gemini-4-argon
+max_new_tokens: 16384         # shared between thinking and the answer - keep it large
+thinking_level: LOW           # LOW | MEDIUM | HIGH | XHIGH (XHIGH only on gemini-4-neon)

@@ -23,7 +23,7 @@ class LLM:
             else:
                 device = "cpu"
         dtype = torch.float32 if device == "cpu" else torch.float16   # fp16 is slow/poorly supported on CPU
-        
+        self.model_name = model_path
         self.tokenizer = AutoTokenizer.from_pretrained(model_path, device="cpu")
         self.model = AutoModelForCausalLM.from_pretrained(
             model_path, dtype=dtype)
