@@ -134,7 +134,7 @@
                     </div>
                     <em>{{ entry.author_role }}</em>
 
-                    <p class="entry-text">{{ entry.text }}</p>
+                    <p class="entry-text">{{ entry.journal_text }}</p>
 
                     {% if entry.vitals %}
                     <ul class="values">
@@ -148,13 +148,10 @@
                     <details class="entry-labs">
                         <summary>Laboratorieværdier ({{ entry.labs | length }})</summary>
                         <table>
-                            {% for lab in entry.labs %}
+                            {% for code, lab in entry.labs.items() %}
                             <tr>
                                 <td>{{ lab.name }}</td>
-                                <td>
-                                    {% if lab.value is not none %}{{ lab.value }} {{ lab.unit }}
-                                    {% else %}{{ lab.result_text }}{% endif %}
-                                </td>
+                                <td>{{ lab.value }}{% if lab.unit %} {{ lab.unit }}{% endif %}</td>
                             </tr>
                             {% endfor %}
                         </table>

@@ -398,7 +398,7 @@ def validate_visit_labs(visits, reference=REFERENCE):
     """Build summary flags from (note_id, date, free text, structured lab entries)."""
     flags = []
     seen = {}  # Valid structured measurements per date and test.
-    for note_id, date, text, entries in visits:
+    for date, text, entries in visits:
         structured = {}
         text_entries = dict.fromkeys(text_lab_entries(text))
         for source, measurements in (("lab result", entries), ("free text", text_entries)):
@@ -406,7 +406,7 @@ def validate_visit_labs(visits, reference=REFERENCE):
                 ref = reference[test]
                 result = check_test(test, {"value": value, "unit": unit}, ref)
                 base = {
-                    "note_id": note_id, "date": date, "test": test, "value": value, "unit": unit or "",
+                    "date": date, "test": test, "value": value, "unit": unit or "",
                     "reference": f'{ref["value"]} {ref["unit"]}',
                 }
                 error = _measurement_error(result)
@@ -416,7 +416,7 @@ def validate_visit_labs(visits, reference=REFERENCE):
                 if _needs_plausibility_review(test, result):
                     flags.append({**base, "status": "review_required",
                                   "detail": "implausible value, verify result",
-                                  "measurements": [(note_id, date, index)] if source == "lab result" else []})
+                                  "measurements": [(date, index)] if source == "lab result" else []})
                 if source == "free text":
                     candidates = structured.get(test, [])
                     if candidates and not any(_matches_measurement(lab, result) for lab in candidates):
@@ -427,7 +427,7 @@ def validate_visit_labs(visits, reference=REFERENCE):
                                       "measurements": [lab["measurement"] for lab in candidates]})
                     continue
 
-                result["measurement"] = (note_id, date, index)
+                result["measurement"] = (date, index)
                 structured.setdefault(test, []).append(result)
                 previous = seen.setdefault((date, test), [])
                 conflicts = [lab for lab in previous if not _matches_measurement(lab, result)]

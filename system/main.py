@@ -160,7 +160,7 @@ def read_item(request: Request, patient_id: str, lab_date: date | None = None, t
 def doc_key(doc):
     """Cache key: file name + newest note date. The file name (not patient_id) keeps two test
     files with the same patient_id from sharing a cached summary."""
-    return (doc.get("source", doc["patient_id"]), max(n["date"] for n in doc["notes"]))
+    return (doc.get("source", doc["patient_id"]), max(n["date"] for n in doc["journal"]))
 
 
 def get_problems(state, cfg, doc, flags, timings):
@@ -209,7 +209,7 @@ def guideline_part(request: Request, patient_id: str, cfg: DictConfig = Depends(
     with timed(timings, "guideline"):
         with timed(timings, "patient_load"):
             doc = get_doc(request, patient_id)
-        bm, dense = state.retrievers[doc["diabetes_type"].lower()]
+        bm, dense = state.retrievers[doc["patient_profile"]["diabetes_type"].lower()]
         with timed(timings, "lab_flags"):
             flags = build_lab_flags(doc)
 

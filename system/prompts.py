@@ -42,7 +42,7 @@ def render(name, **ctx):
 # =====================================================================
 
 def _sorted_notes(doc, max_notes=None):
-    notes = sorted(doc["notes"], key=lambda n: n["date"])
+    notes = sorted(doc["journal"], key=lambda n: n["date"])
     return notes[-max_notes:] if max_notes else notes
 
 
@@ -93,8 +93,15 @@ def notes_for_item(doc, item):
 # =====================================================================
 
 def build_lab_flags(doc):
-    """Build deterministic Rule 4 flags for the summary prompt."""
-    return validate_visit_labs(journal_lab_visits(doc), reference_for_sex(doc.get("sex")))
+    """Build deterministic Rule 4 flags for the summary prompt.
+    Each flag gets the note_id(s) of its date, so the model can cite the note (rule 3)."""
+    flags = validate_visit_labs(journal_lab_visits(doc), reference_for_sex(doc.get("sex")))
+    ids_by_date = {}
+    for note in doc["journal"]:
+        ids_by_date.setdefault(note["date"], []).append(note["note_id"])
+    for flag in flags:
+        flag.setdefault("note_id", ", ".join(ids_by_date.get(flag["date"], [])))
+    return flags
 
 
 # =====================================================================
@@ -179,7 +186,7 @@ def parse_extract_response(text, doc, with_query=True):
     if not isinstance(raw_items, list):
         return {"items": [], "dropped": [], "flag": "insufficient_data", "raw": text}
 
-    note_ids = {n["note_id"] for n in doc["notes"]}
+    note_ids = {n["note_id"] for n in doc["journal"]}
     items, dropped, seen = [], [], set()
 
     for raw in raw_items:

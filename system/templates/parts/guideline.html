@@ -5,6 +5,7 @@
 
     {% if p.check %}
     <div class="verdict verdict-{{ p.check.vurdering }}">
+        <img src="{{ url_for('static', path='img/ai_star.png') }}" alt="type" style="width:15px;height:15px;">
         <strong>{{ p.check.vurdering | replace("_", " ") }}</strong>
         {% if p.check.flag %}<span class="verdict-flag">{{ p.check.flag }}</span>{% endif %}
         <div>{{ p.check.begrundelse | markdown }}</div>
@@ -53,7 +54,7 @@
   .problem { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e5e7eb; }
   .problem-name { margin: 0 0 .5rem; }
   .verdict { padding: .5rem .75rem; border-left: 4px solid #6b7280; background: #f9fafb; margin-bottom: .5rem; }
-  .verdict-i_overensstemmelse { border-color: #22c55e; }
+  .verdict-i_overensstemmelse, .verdict-dækket { border-color: #22c55e; }
   .verdict-afvigelse { border-color: #d64545; }
   .verdict-ikke_dækket { border-color: #f59e0b; }
   .verdict-flag { margin-left: .5rem; font-size: .8em; color: #d64545; }

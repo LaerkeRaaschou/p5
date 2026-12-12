@@ -39,12 +39,26 @@ def load_sample(cfg, linker=None, cache=None):
     return load_patient(BASE_DIR / cfg.data.root / cfg.patient.path, linker, cache)
 
 
+def add_runtime_fields(doc):
+    """Add fields the code needs, in memory only - the JSON file is never changed.
+    - note_id per note: <patient_id>_N01, _N02 ... in date order. Stable as long as the
+      file is unchanged, so the model can cite notes and the citations can be checked.
+    - diabetes_type and sex copied up from patient_profile, for code that reads doc["sex"]."""
+    notes = sorted(doc.get("journal") or [], key=lambda n: n["date"])   # stable: same-day notes keep file order
+    for i, note in enumerate(notes, start=1):
+        note.setdefault("note_id", f'{doc["patient_id"]}_N{i:02d}')
+    profile = doc.get("patient_profile") or {}
+    doc.setdefault("diabetes_type", profile.get("diabetes_type"))
+    doc.setdefault("sex", profile.get("sex"))
+    return doc
+
+
 def load_patient(path, linker=None, cache=None):
     """Load one patient journal; add ontology entities when a linker is given."""
-    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    doc = add_runtime_fields(json.loads(Path(path).read_text(encoding="utf-8")))
 
     if linker is not None:
-        key = (doc["patient_id"], max(n["date"] for n in doc["notes"]))
+        key = (doc["patient_id"], max(n["date"] for n in doc["journal"]))
         if cache is None or key not in cache:
             entities = [asdict(e) for e in linker.behandl_patient_journal(doc)]
             if cache is not None:
@@ -82,20 +96,21 @@ TSH_CODE = "ASS00039"   # thyroid screening: TSH only given in result_text
 
 def _lab_entries(note):
     """Yield (test, value, unit) for every mappable lab result in one note."""
-    for lab in note.get("labs") or []:
-        if lab["code"] == TSH_CODE:
-            if lab.get("value") is not None:
-                yield "TSH", lab["value"], lab.get("unit")
-            elif lab.get("result_text"):
-                yield from (entry for entry in text_lab_entries(lab["result_text"]) if entry[0] == "TSH")
-        elif lab["code"] in NPU_MAP and lab.get("value") is not None:
-            yield NPU_MAP[lab["code"]], lab["value"], lab.get("unit")
+    for code, lab in (note.get("labs") or {}).items():
+        value = lab.get("value")
+        if code == TSH_CODE:
+            if isinstance(value, (int, float)):
+                yield "TSH", value, lab.get("unit")
+            elif isinstance(value, str):                       # e.g. "Normal" - look for a TSH number in the text
+                yield from (entry for entry in text_lab_entries(value) if entry[0] == "TSH")
+        elif code in NPU_MAP and isinstance(value, (int, float)):
+            yield NPU_MAP[code], value, lab.get("unit")
 
 
 def journal_lab_visits(doc):
     """Return each note's text and structured measurements in date order."""
-    return [(note["note_id"], note["date"], note.get("text") or "", list(_lab_entries(note)))
-            for note in sorted(doc["notes"], key=lambda n: n["date"])]
+    return [(note["date"], note.get("journal_text") or "", list(_lab_entries(note)))
+            for note in sorted(doc["journal"], key=lambda n: n["date"])]
 
 
 def labs_from_journal(doc, visits=None):
@@ -103,10 +118,10 @@ def labs_from_journal(doc, visits=None):
     if visits is None:
         visits = journal_lab_visits(doc)
     history = {}
-    for note_id, date, _, entries in visits:
+    for date, _, entries in visits:
         for index, (test, value, unit) in enumerate(entries):
             history.setdefault(date, {})[test] = {
-                "value": value, "unit": unit, "measurement": (note_id, date, index),
+                "value": value, "unit": unit, "measurement": (date, index),
             }
     return history
 
@@ -185,7 +200,7 @@ def plot_lab(hist, selected=None):
     return buf.getvalue()
 
 def get_journal(doc):
-    journal = doc['notes']
+    journal = doc['journal']
     return sorted(journal, key=lambda e: e["date"], reverse=True)
 
 def load_retrievers(cfg, diabetes_type, device):
