@@ -26,7 +26,7 @@ REFERENCE = {
     "Creatinine":      {"value": "45-105",   "unit": "µmol/L"},
     # https://endocrinology.dk/nbv/diabetes-melitus/type-1-diabetes-mellitus/
     "eGFR":            {"value": ">=60",     "unit": "mL/min/1.73m²"},
-    "UACR":            {"value": "<30",       "unit": "mg/mmol"},
+    "UACR":            {"value": "<30",       "unit": "mg/g"},
     # https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/undersoegelser-og-proever/klinisk-biokemi/blodproever/kalium/
     "Potassium":       {"value": "3.5-4.4",  "unit": "mmol/L"},
     # https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/undersoegelser-og-proever/klinisk-biokemi/blodproever/natrium/
