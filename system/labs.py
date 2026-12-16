@@ -10,8 +10,6 @@ REFERENCE = {
     # DES type 1 diabetes treatment target.
     # https://endocrinology.dk/nbv/diabetes-melitus/type-1-diabetes-mellitus/
     "HbA1c":           {"value": "<53",      "unit": "mmol/mol"},
-    # https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/undersoegelser-og-proever/klinisk-biokemi/blodproever/glukose/
-    "Glucose_fasting": {"value": "4.2-6.3",  "unit": "mmol/L"},
     # General adult signal threshold.
     # https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/undersoegelser-og-proever/klinisk-biokemi/blodproever/kolesterol-total/
     "Cholesterol":     {"value": "<5.0",     "unit": "mmol/L"},
@@ -33,8 +31,6 @@ REFERENCE = {
     "Potassium":       {"value": "3.5-4.4",  "unit": "mmol/L"},
     # https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/undersoegelser-og-proever/klinisk-biokemi/blodproever/natrium/
     "Sodium":          {"value": "137-145",  "unit": "mmol/L"},
-    # https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/undersoegelser-og-proever/klinisk-biokemi/blodproever/alat/
-    "ALAT":            {"value": "10-70",    "unit": "U/L"},
     # https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/undersoegelser-og-proever/klinisk-biokemi/blodproever/haemoglobin/
     "Hemoglobin":      {"value": "7.3-10.5", "unit": "mmol/L"},
     # https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/undersoegelser-og-proever/klinisk-biokemi/blodproever/vitamin-b12-cobalamin/
