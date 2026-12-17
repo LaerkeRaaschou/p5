@@ -1,0 +1,9 @@
+patient_id,diabetes_type,trajectory,raw_words,t1_pass,e5_recall,onto_recall,onto_grounded,chrf_pp,t3_pass,valid_id,date_acc,cited_sent,num_ground,cite_margin,det_fp,sys_fp,llm_fp,n_items,ret_hit,total_ms
+SYN_T1D_001,T1D,improving,271,False,0.4444,0.55,1.0,45.91,False,1.0,0.5238,0.5789,1.0,0.0079,False,False,False,8,1.0,151453.43
+SYN_T1D_010,T1D,deteriorating,272,False,0.5,0.6429,0.8333,48.38,False,1.0,0.65,0.6842,1.0,-0.0064,False,False,False,13,1.0,228690.38
+SYN_T1D_011,T1D,fluctuating,254,False,0.6667,0.6923,0.8889,43.41,False,1.0,0.8421,0.6316,1.0,0.0029,False,True,True,6,1.0,134842.58
+SYN_T1D_013,T1D,complex,266,False,0.44,0.5417,1.0,52.84,False,1.0,0.6,0.5714,1.0,0.0011,False,False,False,12,1.0,232209.73
+SYN_T2D_001,T2D,improving,250,False,0.4348,0.6842,1.0,46.14,False,1.0,0.619,0.7647,1.0,-0.0044,False,True,True,12,1.0,239838.58
+SYN_T2D_003,T2D,stable_poor,261,False,0.2963,0.72,1.0,47.58,False,1.0,0.6,0.5789,1.0,-0.0052,False,True,True,17,1.0,357339.13
+SYN_T2D_004,T2D,stable_suboptimal,276,False,0.6,0.5789,0.7647,41.1,False,1.0,0.56,0.6087,1.0,-0.0027,False,True,True,12,1.0,250624.13
+SYN_T2D_006,T2D,stable_good,257,False,0.4375,0.4706,1.0,51.41,False,1.0,0.6667,0.5,1.0,0.0023,False,False,False,8,1.0,192087.04

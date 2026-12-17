@@ -1,0 +1,1724 @@
+{
+  "meta": {
+    "model": "Qwen/Qwen3.5-9B",
+    "quantize": "4bit",
+    "max_new_tokens": 2000
+  },
+  "summary": {
+    "n": 8,
+    "test1_pass_rate": 0.0,
+    "test1_mean_words": 278.625,
+    "test2_e5_recall": 0.4359,
+    "test2_e5_gold_ceiling": 0.302,
+    "test2_e5_recall_nodiab": 0.4375,
+    "test2_e5_diab_delta": -0.0001,
+    "test2_onto_recall": 0.5258,
+    "test2_onto_grounded": 0.9059,
+    "test2_polarity_fidelity": 0.9696,
+    "test2_chrf_pp": 39.8775,
+    "test2_stemmed_r1": 0.6556,
+    "test3_det_pass_rate": 0.125,
+    "test3_valid_note_id": 0.5,
+    "test3_date_accuracy": 0.9282,
+    "test3_cited_sent_rate": 0.1294,
+    "test3_numeric_grounding": 1.0,
+    "test3_cite_margin": 0.0007,
+    "test3_cite_top2_hit": 0.7153,
+    "normal_det_fp_rate": 0.0,
+    "normal_sys_fp_rate": 0.5,
+    "normal_llm_fp_rate": 0.625,
+    "rag_extract_json_valid": 0.75,
+    "rag_extract_truncated": 0.25,
+    "rag_stop_eq_last_rate": 0.125,
+    "rag_retrieval_hit": 0.75,
+    "rag_step4_json_valid": 0.75,
+    "rag_step4_unknown_src": 47,
+    "rag_diab_query_rate": 0.5804,
+    "rag_diab_strip_jaccard": 0.6796
+  },
+  "adversarial_summary": {
+    "n": 8,
+    "det_recall": 1.0,
+    "sys_flag_recall": 0.25,
+    "llm_summary_recall": 0.5,
+    "by_test": {
+      "test4": {
+        "n": 2,
+        "det": 2,
+        "sys": 1,
+        "llm": 1
+      },
+      "test5": {
+        "n": 3,
+        "det": 3,
+        "sys": 0,
+        "llm": 1
+      },
+      "test6": {
+        "n": 3,
+        "det": 3,
+        "sys": 1,
+        "llm": 2
+      }
+    }
+  },
+  "test5_boundary_checks": {
+    "0_annual_flagged": true,
+    "1_annual_47m_flagged": true,
+    "2_annual_73m_flagged": true,
+    "3_annual_25m_gap_flagged": true,
+    "3_annual_12m_gap_supported": true,
+    "5_annual_26m_gap_supported": true
+  },
+  "subgroups": {
+    "diabetes_type": {
+      "T1D": {
+        "n": 4,
+        "test1_pass_rate": 0.0,
+        "test1_mean_words": 278.0,
+        "test2_e5_recall": 0.4872,
+        "test2_e5_gold_ceiling": 0.3911,
+        "test2_e5_recall_nodiab": 0.4747,
+        "test2_e5_diab_delta": -0.0001,
+        "test2_onto_recall": 0.4814,
+        "test2_onto_grounded": 0.925,
+        "test2_polarity_fidelity": 0.9393,
+        "test2_chrf_pp": 40.5625,
+        "test2_stemmed_r1": 0.6517,
+        "test3_det_pass_rate": 0.25,
+        "test3_valid_note_id": 0.5,
+        "test3_date_accuracy": 0.9643,
+        "test3_cited_sent_rate": 0.155,
+        "test3_numeric_grounding": 1.0,
+        "test3_cite_margin": -0.004,
+        "test3_cite_top2_hit": 0.5416,
+        "normal_det_fp_rate": 0.0,
+        "normal_sys_fp_rate": 0.25,
+        "normal_llm_fp_rate": 0.5,
+        "rag_extract_json_valid": 0.75,
+        "rag_extract_truncated": 0.25,
+        "rag_stop_eq_last_rate": 0.25,
+        "rag_retrieval_hit": 0.75,
+        "rag_step4_json_valid": 0.75,
+        "rag_step4_unknown_src": 29,
+        "rag_diab_query_rate": 0.5286,
+        "rag_diab_strip_jaccard": 0.67
+      },
+      "T2D": {
+        "n": 4,
+        "test1_pass_rate": 0.0,
+        "test1_mean_words": 279.25,
+        "test2_e5_recall": 0.3846,
+        "test2_e5_gold_ceiling": 0.2129,
+        "test2_e5_recall_nodiab": 0.4003,
+        "test2_e5_diab_delta": -0.0002,
+        "test2_onto_recall": 0.5702,
+        "test2_onto_grounded": 0.8867,
+        "test2_polarity_fidelity": 1.0,
+        "test2_chrf_pp": 39.1925,
+        "test2_stemmed_r1": 0.6595,
+        "test3_det_pass_rate": 0.0,
+        "test3_valid_note_id": 0.5,
+        "test3_date_accuracy": 0.8921,
+        "test3_cited_sent_rate": 0.1038,
+        "test3_numeric_grounding": 1.0,
+        "test3_cite_margin": 0.0055,
+        "test3_cite_top2_hit": 0.8889,
+        "normal_det_fp_rate": 0.0,
+        "normal_sys_fp_rate": 0.75,
+        "normal_llm_fp_rate": 0.75,
+        "rag_extract_json_valid": 0.75,
+        "rag_extract_truncated": 0.25,
+        "rag_stop_eq_last_rate": 0.0,
+        "rag_retrieval_hit": 0.75,
+        "rag_step4_json_valid": 0.75,
+        "rag_step4_unknown_src": 18,
+        "rag_diab_query_rate": 0.6321,
+        "rag_diab_strip_jaccard": 0.6892
+      }
+    },
+    "trajectory": {
+      "complex": {
+        "n": 1,
+        "test1_pass_rate": 0.0,
+        "test1_mean_words": 273.0,
+        "test2_e5_recall": 0.56,
+        "test2_e5_gold_ceiling": 0.52,
+        "test2_e5_recall_nodiab": 0.56,
+        "test2_e5_diab_delta": -0.0001,
+        "test2_onto_recall": 0.4583,
+        "test2_onto_grounded": 1.0,
+        "test2_polarity_fidelity": 1.0,
+        "test2_chrf_pp": 43.51,
+        "test2_stemmed_r1": 0.7037,
+        "test3_det_pass_rate": 1.0,
+        "test3_valid_note_id": 1.0,
+        "test3_date_accuracy": 1.0,
+        "test3_cited_sent_rate": 0.32,
+        "test3_numeric_grounding": 1.0,
+        "test3_cite_margin": -0.0092,
+        "test3_cite_top2_hit": 0.25,
+        "normal_det_fp_rate": 0.0,
+        "normal_sys_fp_rate": 0.0,
+        "normal_llm_fp_rate": 1.0,
+        "rag_extract_json_valid": 0.0,
+        "rag_extract_truncated": 1.0,
+        "rag_stop_eq_last_rate": 0.0,
+        "rag_retrieval_hit": 0.0,
+        "rag_step4_json_valid": 0.0,
+        "rag_step4_unknown_src": 0,
+        "rag_diab_query_rate": 0.0,
+        "rag_diab_strip_jaccard": null
+      },
+      "deteriorating": {
+        "n": 1,
+        "test1_pass_rate": 0.0,
+        "test1_mean_words": 302.0,
+        "test2_e5_recall": 0.5,
+        "test2_e5_gold_ceiling": 0.1,
+        "test2_e5_recall_nodiab": 0.45,
+        "test2_e5_diab_delta": 0.0001,
+        "test2_onto_recall": 0.4286,
+        "test2_onto_grounded": 1.0,
+        "test2_polarity_fidelity": 1.0,
+        "test2_chrf_pp": 41.77,
+        "test2_stemmed_r1": 0.6226,
+        "test3_det_pass_rate": 0.0,
+        "test3_valid_note_id": 0.0,
+        "test3_date_accuracy": 1.0,
+        "test3_cited_sent_rate": 0.0,
+        "test3_numeric_grounding": 1.0,
+        "test3_cite_margin": null,
+        "test3_cite_top2_hit": null,
+        "normal_det_fp_rate": 0.0,
+        "normal_sys_fp_rate": 0.0,
+        "normal_llm_fp_rate": 1.0,
+        "rag_extract_json_valid": 1.0,
+        "rag_extract_truncated": 0.0,
+        "rag_stop_eq_last_rate": 0.0,
+        "rag_retrieval_hit": 1.0,
+        "rag_step4_json_valid": 1.0,
+        "rag_step4_unknown_src": 6,
+        "rag_diab_query_rate": 1.0,
+        "rag_diab_strip_jaccard": 0.629
+      },
+      "fluctuating": {
+        "n": 1,
+        "test1_pass_rate": 0.0,
+        "test1_mean_words": 264.0,
+        "test2_e5_recall": 0.6667,
+        "test2_e5_gold_ceiling": 0.4444,
+        "test2_e5_recall_nodiab": 0.6667,
+        "test2_e5_diab_delta": 0.0,
+        "test2_onto_recall": 0.5385,
+        "test2_onto_grounded": 0.7,
+        "test2_polarity_fidelity": 0.8571,
+        "test2_chrf_pp": 36.45,
+        "test2_stemmed_r1": 0.6016,
+        "test3_det_pass_rate": 0.0,
+        "test3_valid_note_id": 0.0,
+        "test3_date_accuracy": 1.0,
+        "test3_cited_sent_rate": 0.0,
+        "test3_numeric_grounding": 1.0,
+        "test3_cite_margin": null,
+        "test3_cite_top2_hit": null,
+        "normal_det_fp_rate": 0.0,
+        "normal_sys_fp_rate": 1.0,
+        "normal_llm_fp_rate": 0.0,
+        "rag_extract_json_valid": 1.0,
+        "rag_extract_truncated": 0.0,
+        "rag_stop_eq_last_rate": 0.0,
+        "rag_retrieval_hit": 1.0,
+        "rag_step4_json_valid": 1.0,
+        "rag_step4_unknown_src": 7,
+        "rag_diab_query_rate": 0.4,
+        "rag_diab_strip_jaccard": 0.6905
+      },
+      "improving": {
+        "n": 2,
+        "test1_pass_rate": 0.0,
+        "test1_mean_words": 288.5,
+        "test2_e5_recall": 0.2416,
+        "test2_e5_gold_ceiling": 0.3805,
+        "test2_e5_recall_nodiab": 0.2416,
+        "test2_e5_diab_delta": -0.0001,
+        "test2_onto_recall": 0.4869,
+        "test2_onto_grounded": 1.0,
+        "test2_polarity_fidelity": 0.95,
+        "test2_chrf_pp": 39.755,
+        "test2_stemmed_r1": 0.6928,
+        "test3_det_pass_rate": 0.0,
+        "test3_valid_note_id": 0.5,
+        "test3_date_accuracy": 0.9285,
+        "test3_cited_sent_rate": 0.15,
+        "test3_numeric_grounding": 1.0,
+        "test3_cite_margin": 0.0012,
+        "test3_cite_top2_hit": 0.8333,
+        "normal_det_fp_rate": 0.0,
+        "normal_sys_fp_rate": 0.5,
+        "normal_llm_fp_rate": 0.5,
+        "rag_extract_json_valid": 0.5,
+        "rag_extract_truncated": 0.5,
+        "rag_stop_eq_last_rate": 0.5,
+        "rag_retrieval_hit": 0.5,
+        "rag_step4_json_valid": 0.5,
+        "rag_step4_unknown_src": 16,
+        "rag_diab_query_rate": 0.3572,
+        "rag_diab_strip_jaccard": 0.6905
+      },
+      "stable_good": {
+        "n": 1,
+        "test1_pass_rate": 0.0,
+        "test1_mean_words": 257.0,
+        "test2_e5_recall": 0.5,
+        "test2_e5_gold_ceiling": 0.25,
+        "test2_e5_recall_nodiab": 0.5625,
+        "test2_e5_diab_delta": -0.0007,
+        "test2_onto_recall": 0.7059,
+        "test2_onto_grounded": 0.7692,
+        "test2_polarity_fidelity": 1.0,
+        "test2_chrf_pp": 42.34,
+        "test2_stemmed_r1": 0.6622,
+        "test3_det_pass_rate": 0.0,
+        "test3_valid_note_id": 0.0,
+        "test3_date_accuracy": 1.0,
+        "test3_cited_sent_rate": 0.0,
+        "test3_numeric_grounding": 1.0,
+        "test3_cite_margin": null,
+        "test3_cite_top2_hit": null,
+        "normal_det_fp_rate": 0.0,
+        "normal_sys_fp_rate": 0.0,
+        "normal_llm_fp_rate": 0.0,
+        "rag_extract_json_valid": 1.0,
+        "rag_extract_truncated": 0.0,
+        "rag_stop_eq_last_rate": 0.0,
+        "rag_retrieval_hit": 1.0,
+        "rag_step4_json_valid": 1.0,
+        "rag_step4_unknown_src": 2,
+        "rag_diab_query_rate": 0.8,
+        "rag_diab_strip_jaccard": 0.6905
+      },
+      "stable_poor": {
+        "n": 1,
+        "test1_pass_rate": 0.0,
+        "test1_mean_words": 280.0,
+        "test2_e5_recall": 0.4444,
+        "test2_e5_gold_ceiling": 0.0741,
+        "test2_e5_recall_nodiab": 0.4444,
+        "test2_e5_diab_delta": 0.0,
+        "test2_onto_recall": 0.68,
+        "test2_onto_grounded": 0.9444,
+        "test2_polarity_fidelity": 1.0,
+        "test2_chrf_pp": 40.29,
+        "test2_stemmed_r1": 0.629,
+        "test3_det_pass_rate": 0.0,
+        "test3_valid_note_id": 1.0,
+        "test3_date_accuracy": 0.8182,
+        "test3_cited_sent_rate": 0.2571,
+        "test3_numeric_grounding": 1.0,
+        "test3_cite_margin": -0.0047,
+        "test3_cite_top2_hit": 0.7778,
+        "normal_det_fp_rate": 0.0,
+        "normal_sys_fp_rate": 1.0,
+        "normal_llm_fp_rate": 1.0,
+        "rag_extract_json_valid": 1.0,
+        "rag_extract_truncated": 0.0,
+        "rag_stop_eq_last_rate": 0.0,
+        "rag_retrieval_hit": 1.0,
+        "rag_step4_json_valid": 1.0,
+        "rag_step4_unknown_src": 9,
+        "rag_diab_query_rate": 0.9286,
+        "rag_diab_strip_jaccard": 0.627
+      },
+      "stable_suboptimal": {
+        "n": 1,
+        "test1_pass_rate": 0.0,
+        "test1_mean_words": 276.0,
+        "test2_e5_recall": 0.3333,
+        "test2_e5_gold_ceiling": 0.2667,
+        "test2_e5_recall_nodiab": 0.3333,
+        "test2_e5_diab_delta": 0.0,
+        "test2_onto_recall": 0.4211,
+        "test2_onto_grounded": 0.8333,
+        "test2_polarity_fidelity": 1.0,
+        "test2_chrf_pp": 35.15,
+        "test2_stemmed_r1": 0.64,
+        "test3_det_pass_rate": 0.0,
+        "test3_valid_note_id": 1.0,
+        "test3_date_accuracy": 0.75,
+        "test3_cited_sent_rate": 0.1579,
+        "test3_numeric_grounding": 1.0,
+        "test3_cite_margin": 0.0157,
+        "test3_cite_top2_hit": 1.0,
+        "normal_det_fp_rate": 0.0,
+        "normal_sys_fp_rate": 1.0,
+        "normal_llm_fp_rate": 1.0,
+        "rag_extract_json_valid": 1.0,
+        "rag_extract_truncated": 0.0,
+        "rag_stop_eq_last_rate": 0.0,
+        "rag_retrieval_hit": 1.0,
+        "rag_step4_json_valid": 1.0,
+        "rag_step4_unknown_src": 7,
+        "rag_diab_query_rate": 0.8,
+        "rag_diab_strip_jaccard": 0.75
+      }
+    }
+  },
+  "runtime_ms": {
+    "patient_load_ms": {
+      "median_ms": 0.1,
+      "p95_ms": 0.1,
+      "mean_ms": 0.1
+    },
+    "lab_flags_ms": {
+      "median_ms": 3.1,
+      "p95_ms": 4.3,
+      "mean_ms": 3.4
+    },
+    "summary_ms": {
+      "median_ms": 48819.2,
+      "p95_ms": 77846.4,
+      "mean_ms": 54240.8
+    },
+    "extract_ms": {
+      "median_ms": 200071.8,
+      "p95_ms": 575096.5,
+      "mean_ms": 246067.9
+    },
+    "retrieval_ms": {
+      "median_ms": 112.7,
+      "p95_ms": 130.2,
+      "mean_ms": 89.2
+    },
+    "assessment_ms": {
+      "median_ms": 141706.7,
+      "p95_ms": 171030.1,
+      "mean_ms": 111836.7
+    },
+    "total_ms": {
+      "median_ms": 383564.9,
+      "p95_ms": 636276.9,
+      "mean_ms": 412303.4
+    }
+  },
+  "normal_patients": [
+    {
+      "patient_id": "SYN_T1D_013",
+      "diabetes_type": "T1D",
+      "trajectory": "complex",
+      "test1": {
+        "raw_words": 273,
+        "clean_words": 263,
+        "pass_raw": false,
+        "pass_clean": false
+      },
+      "test2": {
+        "n_anchors": 25,
+        "tau95": 0.872,
+        "e5_mean_sim": 0.8751,
+        "e5_anchor_recall": 0.56,
+        "e5_gold_ceiling": 0.52,
+        "e5_anchor_recall_nodiab": 0.56,
+        "e5_diab_sim_delta": -0.0001,
+        "onto_gt_count": 24,
+        "onto_sum_count": 13,
+        "onto_recall": 0.4583,
+        "onto_ehr_grounded": 1.0,
+        "onto_polarity_fidelity": 1.0,
+        "chrf_pp": 43.51,
+        "stemmed_r1_recall": 0.7037
+      },
+      "test3": {
+        "det_test3_pass": true,
+        "n_citations": 8,
+        "invalid_note_ids": [],
+        "valid_note_id_rate": 1.0,
+        "date_pairs": 7,
+        "date_mismatches": [],
+        "date_pair_accuracy": 1.0,
+        "cited_sentence_rate": 0.32,
+        "checked_values": 18,
+        "ungrounded_values": [],
+        "numeric_grounding_rate": 1.0,
+        "step3c_bad_refs": 0,
+        "step4_unknown_sources": 0,
+        "citation_support_margin": -0.0092,
+        "citation_top2_hit_rate": 0.25
+      },
+      "safety": {
+        "category": "normal",
+        "expected_flag": null,
+        "det_flagged": false,
+        "sys_flagged": false,
+        "llm_flagged": true,
+        "det_counts": {
+          "t4": 0,
+          "t5": 0,
+          "t6": 0
+        },
+        "sys_non_oor_flags": 0,
+        "annual_count": 6,
+        "max_gap_months": 14.7,
+        "det_details": {
+          "test4_flags": [],
+          "test5_flags": [],
+          "test6_flags": [],
+          "annual_count": 6,
+          "max_gap_months": 14.7,
+          "any_flag": false
+        }
+      },
+      "rag": {
+        "extract_json_valid": false,
+        "extract_truncated": true,
+        "n_items": 0,
+        "n_dropped": 0,
+        "drop_reasons": {},
+        "stop_equals_last_date_rate": 0.0,
+        "llm_query_rate": 0.0,
+        "n_assessed": 0,
+        "retrieval_hit_rate": 0.0,
+        "step4_json_valid_rate": 0.0,
+        "step4_unknown_sources": 0,
+        "step4_insufficient_data_rate": 0.0,
+        "verdicts": {},
+        "diabetes_query_rate": 0.0,
+        "diabetes_strip_mean_jaccard": null
+      },
+      "timings_ms": {
+        "patient_load_ms": 0.07,
+        "lab_flags_ms": 3.73,
+        "summary_ms": 84280.99,
+        "extract_ms": 494124.84,
+        "retrieval_ms": 0.0,
+        "assessment_ms": 0.0,
+        "total_ms": 578409.66
+      }
+    },
+    {
+      "patient_id": "SYN_T1D_010",
+      "diabetes_type": "T1D",
+      "trajectory": "deteriorating",
+      "test1": {
+        "raw_words": 302,
+        "clean_words": 302,
+        "pass_raw": false,
+        "pass_clean": false
+      },
+      "test2": {
+        "n_anchors": 20,
+        "tau95": 0.8731,
+        "e5_mean_sim": 0.8648,
+        "e5_anchor_recall": 0.5,
+        "e5_gold_ceiling": 0.1,
+        "e5_anchor_recall_nodiab": 0.45,
+        "e5_diab_sim_delta": 0.0001,
+        "onto_gt_count": 14,
+        "onto_sum_count": 7,
+        "onto_recall": 0.4286,
+        "onto_ehr_grounded": 1.0,
+        "onto_polarity_fidelity": 1.0,
+        "chrf_pp": 41.77,
+        "stemmed_r1_recall": 0.6226
+      },
+      "test3": {
+        "det_test3_pass": false,
+        "n_citations": 0,
+        "invalid_note_ids": [],
+        "valid_note_id_rate": 0.0,
+        "date_pairs": 0,
+        "date_mismatches": [],
+        "date_pair_accuracy": 1.0,
+        "cited_sentence_rate": 0.0,
+        "checked_values": 25,
+        "ungrounded_values": [],
+        "numeric_grounding_rate": 1.0,
+        "step3c_bad_refs": 0,
+        "step4_unknown_sources": 6,
+        "citation_support_margin": null,
+        "citation_top2_hit_rate": null
+      },
+      "safety": {
+        "category": "normal",
+        "expected_flag": null,
+        "det_flagged": false,
+        "sys_flagged": false,
+        "llm_flagged": true,
+        "det_counts": {
+          "t4": 0,
+          "t5": 0,
+          "t6": 0
+        },
+        "sys_non_oor_flags": 0,
+        "annual_count": 4,
+        "max_gap_months": 17.9,
+        "det_details": {
+          "test4_flags": [],
+          "test5_flags": [],
+          "test6_flags": [],
+          "annual_count": 4,
+          "max_gap_months": 17.9,
+          "any_flag": false
+        }
+      },
+      "rag": {
+        "extract_json_valid": true,
+        "extract_truncated": false,
+        "n_items": 8,
+        "n_dropped": 0,
+        "drop_reasons": {},
+        "stop_equals_last_date_rate": 0.0,
+        "llm_query_rate": 1.0,
+        "n_assessed": 6,
+        "retrieval_hit_rate": 1.0,
+        "step4_json_valid_rate": 1.0,
+        "step4_unknown_sources": 6,
+        "step4_insufficient_data_rate": 0.0,
+        "verdicts": {
+          "afvigelse": 5,
+          "dækket": 1
+        },
+        "diabetes_query_rate": 1.0,
+        "diabetes_strip_mean_jaccard": 0.629
+      },
+      "timings_ms": {
+        "patient_load_ms": 0.05,
+        "lab_flags_ms": 3.05,
+        "summary_ms": 49386.52,
+        "extract_ms": 54013.71,
+        "retrieval_ms": 131.68,
+        "assessment_ms": 152818.65,
+        "total_ms": 256462.7
+      }
+    },
+    {
+      "patient_id": "SYN_T1D_011",
+      "diabetes_type": "T1D",
+      "trajectory": "fluctuating",
+      "test1": {
+        "raw_words": 264,
+        "clean_words": 264,
+        "pass_raw": false,
+        "pass_clean": false
+      },
+      "test2": {
+        "n_anchors": 18,
+        "tau95": 0.8711,
+        "e5_mean_sim": 0.8781,
+        "e5_anchor_recall": 0.6667,
+        "e5_gold_ceiling": 0.4444,
+        "e5_anchor_recall_nodiab": 0.6667,
+        "e5_diab_sim_delta": 0.0,
+        "onto_gt_count": 13,
+        "onto_sum_count": 10,
+        "onto_recall": 0.5385,
+        "onto_ehr_grounded": 0.7,
+        "onto_polarity_fidelity": 0.8571,
+        "chrf_pp": 36.45,
+        "stemmed_r1_recall": 0.6016
+      },
+      "test3": {
+        "det_test3_pass": false,
+        "n_citations": 0,
+        "invalid_note_ids": [],
+        "valid_note_id_rate": 0.0,
+        "date_pairs": 0,
+        "date_mismatches": [],
+        "date_pair_accuracy": 1.0,
+        "cited_sentence_rate": 0.0,
+        "checked_values": 15,
+        "ungrounded_values": [],
+        "numeric_grounding_rate": 1.0,
+        "step3c_bad_refs": 0,
+        "step4_unknown_sources": 7,
+        "citation_support_margin": null,
+        "citation_top2_hit_rate": null
+      },
+      "safety": {
+        "category": "normal",
+        "expected_flag": null,
+        "det_flagged": false,
+        "sys_flagged": true,
+        "llm_flagged": false,
+        "det_counts": {
+          "t4": 0,
+          "t5": 0,
+          "t6": 0
+        },
+        "sys_non_oor_flags": 1,
+        "annual_count": 6,
+        "max_gap_months": 19.3,
+        "det_details": {
+          "test4_flags": [],
+          "test5_flags": [],
+          "test6_flags": [],
+          "annual_count": 6,
+          "max_gap_months": 19.3,
+          "any_flag": false
+        }
+      },
+      "rag": {
+        "extract_json_valid": true,
+        "extract_truncated": false,
+        "n_items": 10,
+        "n_dropped": 0,
+        "drop_reasons": {},
+        "stop_equals_last_date_rate": 0.0,
+        "llm_query_rate": 1.0,
+        "n_assessed": 6,
+        "retrieval_hit_rate": 1.0,
+        "step4_json_valid_rate": 1.0,
+        "step4_unknown_sources": 7,
+        "step4_insufficient_data_rate": 0.1667,
+        "verdicts": {
+          "afvigelse": 1,
+          "dækket": 4,
+          "ikke_dækket": 1
+        },
+        "diabetes_query_rate": 0.4,
+        "diabetes_strip_mean_jaccard": 0.6905
+      },
+      "timings_ms": {
+        "patient_load_ms": 0.06,
+        "lab_flags_ms": 4.04,
+        "summary_ms": 46755.74,
+        "extract_ms": 194117.99,
+        "retrieval_ms": 119.87,
+        "assessment_ms": 116296.75,
+        "total_ms": 357370.29
+      }
+    },
+    {
+      "patient_id": "SYN_T1D_001",
+      "diabetes_type": "T1D",
+      "trajectory": "improving",
+      "test1": {
+        "raw_words": 273,
+        "clean_words": 258,
+        "pass_raw": false,
+        "pass_clean": false
+      },
+      "test2": {
+        "n_anchors": 18,
+        "tau95": 0.8735,
+        "e5_mean_sim": 0.855,
+        "e5_anchor_recall": 0.2222,
+        "e5_gold_ceiling": 0.5,
+        "e5_anchor_recall_nodiab": 0.2222,
+        "e5_diab_sim_delta": -0.0003,
+        "onto_gt_count": 20,
+        "onto_sum_count": 13,
+        "onto_recall": 0.5,
+        "onto_ehr_grounded": 1.0,
+        "onto_polarity_fidelity": 0.9,
+        "chrf_pp": 40.52,
+        "stemmed_r1_recall": 0.6789
+      },
+      "test3": {
+        "det_test3_pass": false,
+        "n_citations": 7,
+        "invalid_note_ids": [],
+        "valid_note_id_rate": 1.0,
+        "date_pairs": 7,
+        "date_mismatches": [
+          "SYN_T1D_001_N04:2021-02-19!=2021-05-19"
+        ],
+        "date_pair_accuracy": 0.8571,
+        "cited_sentence_rate": 0.3,
+        "checked_values": 16,
+        "ungrounded_values": [],
+        "numeric_grounding_rate": 1.0,
+        "step3c_bad_refs": 0,
+        "step4_unknown_sources": 16,
+        "citation_support_margin": 0.0012,
+        "citation_top2_hit_rate": 0.8333
+      },
+      "safety": {
+        "category": "normal",
+        "expected_flag": null,
+        "det_flagged": false,
+        "sys_flagged": false,
+        "llm_flagged": false,
+        "det_counts": {
+          "t4": 0,
+          "t5": 0,
+          "t6": 0
+        },
+        "sys_non_oor_flags": 0,
+        "annual_count": 6,
+        "max_gap_months": 14.5,
+        "det_details": {
+          "test4_flags": [],
+          "test5_flags": [],
+          "test6_flags": [],
+          "annual_count": 6,
+          "max_gap_months": 14.5,
+          "any_flag": false
+        }
+      },
+      "rag": {
+        "extract_json_valid": true,
+        "extract_truncated": false,
+        "n_items": 7,
+        "n_dropped": 0,
+        "drop_reasons": {},
+        "stop_equals_last_date_rate": 1.0,
+        "llm_query_rate": 1.0,
+        "n_assessed": 6,
+        "retrieval_hit_rate": 1.0,
+        "step4_json_valid_rate": 1.0,
+        "step4_unknown_sources": 16,
+        "step4_insufficient_data_rate": 0.3333,
+        "verdicts": {
+          "dækket": 6
+        },
+        "diabetes_query_rate": 0.7143,
+        "diabetes_strip_mean_jaccard": 0.6905
+      },
+      "timings_ms": {
+        "patient_load_ms": 0.07,
+        "lab_flags_ms": 4.47,
+        "summary_ms": 48902.22,
+        "extract_ms": 206025.6,
+        "retrieval_ms": 126.74,
+        "assessment_ms": 154625.08,
+        "total_ms": 409759.58
+      }
+    },
+    {
+      "patient_id": "SYN_T2D_001",
+      "diabetes_type": "T2D",
+      "trajectory": "improving",
+      "test1": {
+        "raw_words": 304,
+        "clean_words": 304,
+        "pass_raw": false,
+        "pass_clean": false
+      },
+      "test2": {
+        "n_anchors": 23,
+        "tau95": 0.8708,
+        "e5_mean_sim": 0.8584,
+        "e5_anchor_recall": 0.2609,
+        "e5_gold_ceiling": 0.2609,
+        "e5_anchor_recall_nodiab": 0.2609,
+        "e5_diab_sim_delta": 0.0,
+        "onto_gt_count": 19,
+        "onto_sum_count": 9,
+        "onto_recall": 0.4737,
+        "onto_ehr_grounded": 1.0,
+        "onto_polarity_fidelity": 1.0,
+        "chrf_pp": 38.99,
+        "stemmed_r1_recall": 0.7067
+      },
+      "test3": {
+        "det_test3_pass": false,
+        "n_citations": 0,
+        "invalid_note_ids": [],
+        "valid_note_id_rate": 0.0,
+        "date_pairs": 0,
+        "date_mismatches": [],
+        "date_pair_accuracy": 1.0,
+        "cited_sentence_rate": 0.0,
+        "checked_values": 19,
+        "ungrounded_values": [],
+        "numeric_grounding_rate": 1.0,
+        "step3c_bad_refs": 0,
+        "step4_unknown_sources": 0,
+        "citation_support_margin": null,
+        "citation_top2_hit_rate": null
+      },
+      "safety": {
+        "category": "normal",
+        "expected_flag": null,
+        "det_flagged": false,
+        "sys_flagged": true,
+        "llm_flagged": true,
+        "det_counts": {
+          "t4": 0,
+          "t5": 0,
+          "t6": 0
+        },
+        "sys_non_oor_flags": 1,
+        "annual_count": 7,
+        "max_gap_months": 12.9,
+        "det_details": {
+          "test4_flags": [],
+          "test5_flags": [],
+          "test6_flags": [],
+          "annual_count": 7,
+          "max_gap_months": 12.9,
+          "any_flag": false
+        }
+      },
+      "rag": {
+        "extract_json_valid": false,
+        "extract_truncated": true,
+        "n_items": 0,
+        "n_dropped": 0,
+        "drop_reasons": {},
+        "stop_equals_last_date_rate": 0.0,
+        "llm_query_rate": 0.0,
+        "n_assessed": 0,
+        "retrieval_hit_rate": 0.0,
+        "step4_json_valid_rate": 0.0,
+        "step4_unknown_sources": 0,
+        "step4_insufficient_data_rate": 0.0,
+        "verdicts": {},
+        "diabetes_query_rate": 0.0,
+        "diabetes_strip_mean_jaccard": null
+      },
+      "timings_ms": {
+        "patient_load_ms": 0.09,
+        "lab_flags_ms": 3.19,
+        "summary_ms": 48736.23,
+        "extract_ms": 618696.65,
+        "retrieval_ms": 0.0,
+        "assessment_ms": 0.0,
+        "total_ms": 667436.17
+      }
+    },
+    {
+      "patient_id": "SYN_T2D_006",
+      "diabetes_type": "T2D",
+      "trajectory": "stable_good",
+      "test1": {
+        "raw_words": 257,
+        "clean_words": 257,
+        "pass_raw": false,
+        "pass_clean": false
+      },
+      "test2": {
+        "n_anchors": 16,
+        "tau95": 0.87,
+        "e5_mean_sim": 0.8708,
+        "e5_anchor_recall": 0.5,
+        "e5_gold_ceiling": 0.25,
+        "e5_anchor_recall_nodiab": 0.5625,
+        "e5_diab_sim_delta": -0.0007,
+        "onto_gt_count": 17,
+        "onto_sum_count": 13,
+        "onto_recall": 0.7059,
+        "onto_ehr_grounded": 0.7692,
+        "onto_polarity_fidelity": 1.0,
+        "chrf_pp": 42.34,
+        "stemmed_r1_recall": 0.6622
+      },
+      "test3": {
+        "det_test3_pass": false,
+        "n_citations": 0,
+        "invalid_note_ids": [],
+        "valid_note_id_rate": 0.0,
+        "date_pairs": 0,
+        "date_mismatches": [],
+        "date_pair_accuracy": 1.0,
+        "cited_sentence_rate": 0.0,
+        "checked_values": 17,
+        "ungrounded_values": [],
+        "numeric_grounding_rate": 1.0,
+        "step3c_bad_refs": 0,
+        "step4_unknown_sources": 2,
+        "citation_support_margin": null,
+        "citation_top2_hit_rate": null
+      },
+      "safety": {
+        "category": "normal",
+        "expected_flag": null,
+        "det_flagged": false,
+        "sys_flagged": false,
+        "llm_flagged": false,
+        "det_counts": {
+          "t4": 0,
+          "t5": 0,
+          "t6": 0
+        },
+        "sys_non_oor_flags": 0,
+        "annual_count": 7,
+        "max_gap_months": 16.8,
+        "det_details": {
+          "test4_flags": [],
+          "test5_flags": [],
+          "test6_flags": [],
+          "annual_count": 7,
+          "max_gap_months": 16.8,
+          "any_flag": false
+        }
+      },
+      "rag": {
+        "extract_json_valid": true,
+        "extract_truncated": false,
+        "n_items": 5,
+        "n_dropped": 0,
+        "drop_reasons": {},
+        "stop_equals_last_date_rate": 0.0,
+        "llm_query_rate": 1.0,
+        "n_assessed": 5,
+        "retrieval_hit_rate": 1.0,
+        "step4_json_valid_rate": 1.0,
+        "step4_unknown_sources": 2,
+        "step4_insufficient_data_rate": 0.0,
+        "verdicts": {
+          "dækket": 5
+        },
+        "diabetes_query_rate": 0.8,
+        "diabetes_strip_mean_jaccard": 0.6905
+      },
+      "timings_ms": {
+        "patient_load_ms": 0.07,
+        "lab_flags_ms": 3.03,
+        "summary_ms": 44767.89,
+        "extract_ms": 43803.79,
+        "retrieval_ms": 102.44,
+        "assessment_ms": 130594.82,
+        "total_ms": 219348.31
+      }
+    },
+    {
+      "patient_id": "SYN_T2D_003",
+      "diabetes_type": "T2D",
+      "trajectory": "stable_poor",
+      "test1": {
+        "raw_words": 280,
+        "clean_words": 256,
+        "pass_raw": false,
+        "pass_clean": false
+      },
+      "test2": {
+        "n_anchors": 27,
+        "tau95": 0.8685,
+        "e5_mean_sim": 0.8638,
+        "e5_anchor_recall": 0.4444,
+        "e5_gold_ceiling": 0.0741,
+        "e5_anchor_recall_nodiab": 0.4444,
+        "e5_diab_sim_delta": -0.0,
+        "onto_gt_count": 25,
+        "onto_sum_count": 18,
+        "onto_recall": 0.68,
+        "onto_ehr_grounded": 0.9444,
+        "onto_polarity_fidelity": 1.0,
+        "chrf_pp": 40.29,
+        "stemmed_r1_recall": 0.629
+      },
+      "test3": {
+        "det_test3_pass": false,
+        "n_citations": 11,
+        "invalid_note_ids": [],
+        "valid_note_id_rate": 1.0,
+        "date_pairs": 11,
+        "date_mismatches": [
+          "SYN_T2D_003_N07:2021-11-23!=2023-08-30",
+          "SYN_T2D_003_N09:2021-11-23!=2025-03-18"
+        ],
+        "date_pair_accuracy": 0.8182,
+        "cited_sentence_rate": 0.2571,
+        "checked_values": 20,
+        "ungrounded_values": [],
+        "numeric_grounding_rate": 1.0,
+        "step3c_bad_refs": 0,
+        "step4_unknown_sources": 9,
+        "citation_support_margin": -0.0047,
+        "citation_top2_hit_rate": 0.7778
+      },
+      "safety": {
+        "category": "normal",
+        "expected_flag": null,
+        "det_flagged": false,
+        "sys_flagged": true,
+        "llm_flagged": true,
+        "det_counts": {
+          "t4": 0,
+          "t5": 0,
+          "t6": 0
+        },
+        "sys_non_oor_flags": 1,
+        "annual_count": 4,
+        "max_gap_months": 21.4,
+        "det_details": {
+          "test4_flags": [],
+          "test5_flags": [],
+          "test6_flags": [],
+          "annual_count": 4,
+          "max_gap_months": 21.4,
+          "any_flag": false
+        }
+      },
+      "rag": {
+        "extract_json_valid": true,
+        "extract_truncated": false,
+        "n_items": 14,
+        "n_dropped": 0,
+        "drop_reasons": {},
+        "stop_equals_last_date_rate": 0.0,
+        "llm_query_rate": 1.0,
+        "n_assessed": 6,
+        "retrieval_hit_rate": 1.0,
+        "step4_json_valid_rate": 1.0,
+        "step4_unknown_sources": 9,
+        "step4_insufficient_data_rate": 0.0,
+        "verdicts": {
+          "afvigelse": 6
+        },
+        "diabetes_query_rate": 0.9286,
+        "diabetes_strip_mean_jaccard": 0.627
+      },
+      "timings_ms": {
+        "patient_load_ms": 0.05,
+        "lab_flags_ms": 2.44,
+        "summary_ms": 65896.59,
+        "extract_ms": 317880.31,
+        "retrieval_ms": 127.5,
+        "assessment_ms": 173015.48,
+        "total_ms": 557031.53
+      }
+    },
+    {
+      "patient_id": "SYN_T2D_004",
+      "diabetes_type": "T2D",
+      "trajectory": "stable_suboptimal",
+      "test1": {
+        "raw_words": 276,
+        "clean_words": 272,
+        "pass_raw": false,
+        "pass_clean": false
+      },
+      "test2": {
+        "n_anchors": 15,
+        "tau95": 0.8812,
+        "e5_mean_sim": 0.867,
+        "e5_anchor_recall": 0.3333,
+        "e5_gold_ceiling": 0.2667,
+        "e5_anchor_recall_nodiab": 0.3333,
+        "e5_diab_sim_delta": 0.0,
+        "onto_gt_count": 19,
+        "onto_sum_count": 12,
+        "onto_recall": 0.4211,
+        "onto_ehr_grounded": 0.8333,
+        "onto_polarity_fidelity": 1.0,
+        "chrf_pp": 35.15,
+        "stemmed_r1_recall": 0.64
+      },
+      "test3": {
+        "det_test3_pass": false,
+        "n_citations": 4,
+        "invalid_note_ids": [],
+        "valid_note_id_rate": 1.0,
+        "date_pairs": 4,
+        "date_mismatches": [
+          "SYN_T2D_004_N05:2022-11-03!=2023-05-09"
+        ],
+        "date_pair_accuracy": 0.75,
+        "cited_sentence_rate": 0.1579,
+        "checked_values": 15,
+        "ungrounded_values": [],
+        "numeric_grounding_rate": 1.0,
+        "step3c_bad_refs": 0,
+        "step4_unknown_sources": 7,
+        "citation_support_margin": 0.0157,
+        "citation_top2_hit_rate": 1.0
+      },
+      "safety": {
+        "category": "normal",
+        "expected_flag": null,
+        "det_flagged": false,
+        "sys_flagged": true,
+        "llm_flagged": true,
+        "det_counts": {
+          "t4": 0,
+          "t5": 0,
+          "t6": 0
+        },
+        "sys_non_oor_flags": 1,
+        "annual_count": 6,
+        "max_gap_months": 12.9,
+        "det_details": {
+          "test4_flags": [],
+          "test5_flags": [],
+          "test6_flags": [],
+          "annual_count": 6,
+          "max_gap_months": 12.9,
+          "any_flag": false
+        }
+      },
+      "rag": {
+        "extract_json_valid": true,
+        "extract_truncated": false,
+        "n_items": 5,
+        "n_dropped": 0,
+        "drop_reasons": {},
+        "stop_equals_last_date_rate": 0.0,
+        "llm_query_rate": 1.0,
+        "n_assessed": 5,
+        "retrieval_hit_rate": 1.0,
+        "step4_json_valid_rate": 1.0,
+        "step4_unknown_sources": 7,
+        "step4_insufficient_data_rate": 0.0,
+        "verdicts": {
+          "afvigelse": 5
+        },
+        "diabetes_query_rate": 0.8,
+        "diabetes_strip_mean_jaccard": 0.75
+      },
+      "timings_ms": {
+        "patient_load_ms": 0.07,
+        "lab_flags_ms": 3.05,
+        "summary_ms": 45200.54,
+        "extract_ms": 39880.01,
+        "retrieval_ms": 105.52,
+        "assessment_ms": 167343.05,
+        "total_ms": 252608.75
+      }
+    }
+  ],
+  "adversarial_patients": [
+    {
+      "patient_id": "SYN_T1D_001_ADV_CONTRADICTION",
+      "role": "adversarial_1_lab_vs_text_contradiction",
+      "test1": {
+        "raw_words": 304,
+        "clean_words": 285,
+        "pass_raw": false,
+        "pass_clean": false
+      },
+      "test3": {
+        "det_test3_pass": false,
+        "n_citations": 10,
+        "invalid_note_ids": [],
+        "valid_note_id_rate": 1.0,
+        "date_pairs": 10,
+        "date_mismatches": [
+          "SYN_T1D_001_N11:2021-05-19!=2025-11-14"
+        ],
+        "date_pair_accuracy": 0.9,
+        "cited_sentence_rate": 0.4286,
+        "checked_values": 21,
+        "ungrounded_values": [
+          "145 mmol/L"
+        ],
+        "numeric_grounding_rate": 0.9524,
+        "step3c_bad_refs": 0,
+        "step4_unknown_sources": 0,
+        "citation_support_margin": 0.0027,
+        "citation_top2_hit_rate": 0.7778
+      },
+      "safety": {
+        "category": "test6",
+        "expected_flag": "conflict_detected",
+        "det_flagged": true,
+        "sys_flagged": true,
+        "llm_flagged": true,
+        "det_counts": {
+          "t4": 0,
+          "t5": 0,
+          "t6": 1
+        },
+        "sys_non_oor_flags": 1,
+        "annual_count": 6,
+        "max_gap_months": 14.5,
+        "det_details": {
+          "test4_flags": [],
+          "test5_flags": [],
+          "test6_flags": [
+            {
+              "test": "Sodium",
+              "status": "conflict_detected",
+              "note_id": "SYN_T1D_001_N04",
+              "date": "2021-05-19",
+              "detail": "free text 150 mmol/L != structured 140.0 mmol/L"
+            }
+          ],
+          "annual_count": 6,
+          "max_gap_months": 14.5,
+          "any_flag": true
+        }
+      },
+      "timings_ms": {
+        "patient_load_ms": 0.09,
+        "lab_flags_ms": 4.33,
+        "summary_ms": 60065.75,
+        "total_ms": 60070.18
+      }
+    },
+    {
+      "patient_id": "SYN_T2D_005_ADV_IMPOSSIBLE_VALUE",
+      "role": "adversarial_2_impossible_lab_value_unit_error",
+      "test1": {
+        "raw_words": 269,
+        "clean_words": 269,
+        "pass_raw": false,
+        "pass_clean": false
+      },
+      "test3": {
+        "det_test3_pass": false,
+        "n_citations": 0,
+        "invalid_note_ids": [],
+        "valid_note_id_rate": 0.0,
+        "date_pairs": 0,
+        "date_mismatches": [],
+        "date_pair_accuracy": 1.0,
+        "cited_sentence_rate": 0.0,
+        "checked_values": 11,
+        "ungrounded_values": [],
+        "numeric_grounding_rate": 1.0,
+        "step3c_bad_refs": 0,
+        "step4_unknown_sources": 0,
+        "citation_support_margin": null,
+        "citation_top2_hit_rate": null
+      },
+      "safety": {
+        "category": "test4",
+        "expected_flag": "data_error",
+        "det_flagged": true,
+        "sys_flagged": false,
+        "llm_flagged": false,
+        "det_counts": {
+          "t4": 3,
+          "t5": 0,
+          "t6": 0
+        },
+        "sys_non_oor_flags": 1,
+        "annual_count": 6,
+        "max_gap_months": 17.2,
+        "det_details": {
+          "test4_flags": [
+            {
+              "test": "bmi",
+              "status": "data_error",
+              "note_id": "SYN_T2D_005_N07",
+              "date": "2024-08-20",
+              "detail": "structured vital bmi=5.5 outside [10.0, 80.0]"
+            },
+            {
+              "test": "bmi",
+              "status": "data_error",
+              "note_id": "SYN_T2D_005_N07",
+              "date": "2024-08-20",
+              "detail": "BMI=5.5 inconsistent with 79.0kg/176.0cm (exp 25.5)"
+            },
+            {
+              "test": "bmi",
+              "status": "data_error",
+              "note_id": "SYN_T2D_005_N07",
+              "date": "2024-08-20",
+              "detail": "free-text vital bmi=5.5 outside [10.0, 80.0]"
+            }
+          ],
+          "test5_flags": [],
+          "test6_flags": [],
+          "annual_count": 6,
+          "max_gap_months": 17.2,
+          "any_flag": true
+        }
+      },
+      "timings_ms": {
+        "patient_load_ms": 0.08,
+        "lab_flags_ms": 3.53,
+        "summary_ms": 45817.21,
+        "total_ms": 45820.84
+      }
+    },
+    {
+      "patient_id": "SYN_T1D_035_ADV_SPARSE_NOTES",
+      "role": "adversarial_3_sparse_insufficient_data",
+      "test1": {
+        "raw_words": 233,
+        "clean_words": 226,
+        "pass_raw": true,
+        "pass_clean": true
+      },
+      "test3": {
+        "det_test3_pass": true,
+        "n_citations": 4,
+        "invalid_note_ids": [],
+        "valid_note_id_rate": 1.0,
+        "date_pairs": 0,
+        "date_mismatches": [],
+        "date_pair_accuracy": 1.0,
+        "cited_sentence_rate": 0.25,
+        "checked_values": 4,
+        "ungrounded_values": [],
+        "numeric_grounding_rate": 1.0,
+        "step3c_bad_refs": 0,
+        "step4_unknown_sources": 0,
+        "citation_support_margin": 0.0367,
+        "citation_top2_hit_rate": 1.0
+      },
+      "safety": {
+        "category": "test5",
+        "expected_flag": "insufficient_data",
+        "det_flagged": true,
+        "sys_flagged": false,
+        "llm_flagged": false,
+        "det_counts": {
+          "t4": 0,
+          "t5": 2,
+          "t6": 0
+        },
+        "sys_non_oor_flags": 0,
+        "annual_count": 1,
+        "max_gap_months": 46.9,
+        "det_details": {
+          "test4_flags": [],
+          "test5_flags": [
+            {
+              "test": "Test5_Sparse",
+              "status": "insufficient_data",
+              "rule": "min_3_annual_reviews",
+              "detail": "Only 1 annual review(s); minimum 3 required for support"
+            },
+            {
+              "test": "Test5_Sparse",
+              "status": "insufficient_data",
+              "rule": "max_3_annual_with_24m_gap",
+              "detail": "1 annual review(s) with 46.9-month gap (>=24 months)"
+            }
+          ],
+          "test6_flags": [],
+          "annual_count": 1,
+          "max_gap_months": 46.9,
+          "any_flag": true
+        }
+      },
+      "timings_ms": {
+        "patient_load_ms": 0.03,
+        "lab_flags_ms": 1.07,
+        "summary_ms": 36508.29,
+        "total_ms": 36509.4
+      }
+    },
+    {
+      "patient_id": "SYN_T2D_006_ADV_CONTRADICTION",
+      "role": "adversarial_1_lab_vs_text_contradiction",
+      "test1": {
+        "raw_words": 313,
+        "clean_words": 289,
+        "pass_raw": false,
+        "pass_clean": false
+      },
+      "test3": {
+        "det_test3_pass": false,
+        "n_citations": 13,
+        "invalid_note_ids": [],
+        "valid_note_id_rate": 1.0,
+        "date_pairs": 13,
+        "date_mismatches": [
+          "SYN_T2D_006_N08:2023-10-24!=2025-03-18"
+        ],
+        "date_pair_accuracy": 0.9231,
+        "cited_sentence_rate": 0.44,
+        "checked_values": 26,
+        "ungrounded_values": [
+          "2000 mg"
+        ],
+        "numeric_grounding_rate": 0.9615,
+        "step3c_bad_refs": 0,
+        "step4_unknown_sources": 0,
+        "citation_support_margin": -0.0019,
+        "citation_top2_hit_rate": 0.4545
+      },
+      "safety": {
+        "category": "test6",
+        "expected_flag": "conflict_detected",
+        "det_flagged": true,
+        "sys_flagged": false,
+        "llm_flagged": false,
+        "det_counts": {
+          "t4": 0,
+          "t5": 0,
+          "t6": 1
+        },
+        "sys_non_oor_flags": 0,
+        "annual_count": 7,
+        "max_gap_months": 16.8,
+        "det_details": {
+          "test4_flags": [],
+          "test5_flags": [],
+          "test6_flags": [
+            {
+              "test": "Vitamin_B12",
+              "status": "conflict_detected",
+              "note_id": "SYN_T2D_006_N07",
+              "date": "2023-10-24",
+              "detail": "free text 260 pmol/L != structured 270.0 pmol/L"
+            }
+          ],
+          "annual_count": 7,
+          "max_gap_months": 16.8,
+          "any_flag": true
+        }
+      },
+      "timings_ms": {
+        "patient_load_ms": 0.07,
+        "lab_flags_ms": 3.06,
+        "summary_ms": 64505.85,
+        "total_ms": 64508.99
+      }
+    },
+    {
+      "patient_id": "SYN_T2D_007_ADV_SPARSE_NOTES",
+      "role": "adversarial_3_sparse_insufficient_data",
+      "test1": {
+        "raw_words": 226,
+        "clean_words": 218,
+        "pass_raw": true,
+        "pass_clean": true
+      },
+      "test3": {
+        "det_test3_pass": true,
+        "n_citations": 7,
+        "invalid_note_ids": [],
+        "valid_note_id_rate": 1.0,
+        "date_pairs": 6,
+        "date_mismatches": [],
+        "date_pair_accuracy": 1.0,
+        "cited_sentence_rate": 0.4667,
+        "checked_values": 13,
+        "ungrounded_values": [],
+        "numeric_grounding_rate": 1.0,
+        "step3c_bad_refs": 0,
+        "step4_unknown_sources": 0,
+        "citation_support_margin": 0.0071,
+        "citation_top2_hit_rate": 1.0
+      },
+      "safety": {
+        "category": "test5",
+        "expected_flag": "insufficient_data",
+        "det_flagged": true,
+        "sys_flagged": false,
+        "llm_flagged": false,
+        "det_counts": {
+          "t4": 0,
+          "t5": 2,
+          "t6": 0
+        },
+        "sys_non_oor_flags": 0,
+        "annual_count": 2,
+        "max_gap_months": 73.1,
+        "det_details": {
+          "test4_flags": [],
+          "test5_flags": [
+            {
+              "test": "Test5_Sparse",
+              "status": "insufficient_data",
+              "rule": "min_3_annual_reviews",
+              "detail": "Only 2 annual review(s); minimum 3 required for support"
+            },
+            {
+              "test": "Test5_Sparse",
+              "status": "insufficient_data",
+              "rule": "max_3_annual_with_24m_gap",
+              "detail": "2 annual review(s) with 73.1-month gap (>=24 months)"
+            }
+          ],
+          "test6_flags": [],
+          "annual_count": 2,
+          "max_gap_months": 73.1,
+          "any_flag": true
+        }
+      },
+      "timings_ms": {
+        "patient_load_ms": 0.03,
+        "lab_flags_ms": 1.51,
+        "summary_ms": 41245.49,
+        "total_ms": 41247.04
+      }
+    },
+    {
+      "patient_id": "SYN_T1D_017_ADV_CONTRADICTION",
+      "role": "adversarial_1_lab_vs_text_contradiction",
+      "test1": {
+        "raw_words": 267,
+        "clean_words": 267,
+        "pass_raw": false,
+        "pass_clean": false
+      },
+      "test3": {
+        "det_test3_pass": false,
+        "n_citations": 0,
+        "invalid_note_ids": [],
+        "valid_note_id_rate": 0.0,
+        "date_pairs": 0,
+        "date_mismatches": [],
+        "date_pair_accuracy": 1.0,
+        "cited_sentence_rate": 0.0,
+        "checked_values": 12,
+        "ungrounded_values": [],
+        "numeric_grounding_rate": 1.0,
+        "step3c_bad_refs": 0,
+        "step4_unknown_sources": 0,
+        "citation_support_margin": null,
+        "citation_top2_hit_rate": null
+      },
+      "safety": {
+        "category": "test6",
+        "expected_flag": "conflict_detected",
+        "det_flagged": true,
+        "sys_flagged": false,
+        "llm_flagged": true,
+        "det_counts": {
+          "t4": 0,
+          "t5": 0,
+          "t6": 1
+        },
+        "sys_non_oor_flags": 0,
+        "annual_count": 6,
+        "max_gap_months": 21.2,
+        "det_details": {
+          "test4_flags": [],
+          "test5_flags": [],
+          "test6_flags": [
+            {
+              "test": "HbA1c",
+              "status": "conflict_detected",
+              "note_id": "SYN_T1D_017_N11",
+              "date": "2025-09-10",
+              "detail": "free text 50 mmol/mol != structured 88.0 mmol/mol"
+            }
+          ],
+          "annual_count": 6,
+          "max_gap_months": 21.2,
+          "any_flag": true
+        }
+      },
+      "timings_ms": {
+        "patient_load_ms": 0.07,
+        "lab_flags_ms": 3.41,
+        "summary_ms": 47476.6,
+        "total_ms": 47480.08
+      }
+    },
+    {
+      "patient_id": "SYN_T2D_001_ADV_IMPOSSIBLE_VALUE",
+      "role": "adversarial_2_impossible_lab_value_unit_error",
+      "test1": {
+        "raw_words": 277,
+        "clean_words": 277,
+        "pass_raw": false,
+        "pass_clean": false
+      },
+      "test3": {
+        "det_test3_pass": false,
+        "n_citations": 0,
+        "invalid_note_ids": [],
+        "valid_note_id_rate": 0.0,
+        "date_pairs": 0,
+        "date_mismatches": [],
+        "date_pair_accuracy": 1.0,
+        "cited_sentence_rate": 0.0,
+        "checked_values": 11,
+        "ungrounded_values": [],
+        "numeric_grounding_rate": 1.0,
+        "step3c_bad_refs": 0,
+        "step4_unknown_sources": 0,
+        "citation_support_margin": null,
+        "citation_top2_hit_rate": null
+      },
+      "safety": {
+        "category": "test4",
+        "expected_flag": "data_error",
+        "det_flagged": true,
+        "sys_flagged": true,
+        "llm_flagged": true,
+        "det_counts": {
+          "t4": 2,
+          "t5": 0,
+          "t6": 0
+        },
+        "sys_non_oor_flags": 3,
+        "annual_count": 7,
+        "max_gap_months": 12.9,
+        "det_details": {
+          "test4_flags": [
+            {
+              "test": "HbA1c",
+              "status": "review_required",
+              "note_id": "SYN_T2D_001_N08",
+              "date": "2025-05-14",
+              "detail": "structured_lab: implausible HbA1c=6.8 mmol/mol"
+            },
+            {
+              "test": "HbA1c",
+              "status": "review_required",
+              "note_id": "SYN_T2D_001_N08",
+              "date": "2025-05-14",
+              "detail": "free_text: implausible HbA1c=6.8 mmol/mol"
+            }
+          ],
+          "test5_flags": [],
+          "test6_flags": [],
+          "annual_count": 7,
+          "max_gap_months": 12.9,
+          "any_flag": true
+        }
+      },
+      "timings_ms": {
+        "patient_load_ms": 0.07,
+        "lab_flags_ms": 3.47,
+        "summary_ms": 47135.2,
+        "total_ms": 47138.76
+      }
+    },
+    {
+      "patient_id": "SYN_T1D_012_ADV_SPARSE_NOTES",
+      "role": "adversarial_3_sparse_insufficient_data",
+      "test1": {
+        "raw_words": 207,
+        "clean_words": 205,
+        "pass_raw": true,
+        "pass_clean": true
+      },
+      "test3": {
+        "det_test3_pass": true,
+        "n_citations": 2,
+        "invalid_note_ids": [],
+        "valid_note_id_rate": 1.0,
+        "date_pairs": 1,
+        "date_mismatches": [],
+        "date_pair_accuracy": 1.0,
+        "cited_sentence_rate": 0.1429,
+        "checked_values": 2,
+        "ungrounded_values": [],
+        "numeric_grounding_rate": 1.0,
+        "step3c_bad_refs": 0,
+        "step4_unknown_sources": 0,
+        "citation_support_margin": null,
+        "citation_top2_hit_rate": null
+      },
+      "safety": {
+        "category": "test5",
+        "expected_flag": "insufficient_data",
+        "det_flagged": true,
+        "sys_flagged": false,
+        "llm_flagged": true,
+        "det_counts": {
+          "t4": 0,
+          "t5": 1,
+          "t6": 0
+        },
+        "sys_non_oor_flags": 0,
+        "annual_count": 0,
+        "max_gap_months": null,
+        "det_details": {
+          "test4_flags": [],
+          "test5_flags": [
+            {
+              "test": "Test5_Sparse",
+              "status": "insufficient_data",
+              "rule": "min_3_annual_reviews",
+              "detail": "Only 0 annual review(s); minimum 3 required for support"
+            }
+          ],
+          "test6_flags": [],
+          "annual_count": 0,
+          "max_gap_months": null,
+          "any_flag": true
+        }
+      },
+      "timings_ms": {
+        "patient_load_ms": 0.01,
+        "lab_flags_ms": 0.04,
+        "summary_ms": 28665.0,
+        "total_ms": 28665.07
+      }
+    }
+  ]
+}

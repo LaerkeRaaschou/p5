@@ -1,0 +1,29 @@
+[
+  {
+    "patient_load_ms": 0.31,
+    "lab_flags_ms": 80.83,
+    "summary_ms": 29481.52,
+    "extract_ms": 32052.18,
+    "retrieval_ms": 400.08,
+    "assessment_ms": 126730.55,
+    "total_ms": 189054.88
+  },
+  {
+    "patient_load_ms": 0.24,
+    "lab_flags_ms": 21.38,
+    "summary_ms": 26034.42,
+    "extract_ms": 20447.03,
+    "retrieval_ms": 683.74,
+    "assessment_ms": 117128.1,
+    "total_ms": 164682.77
+  },
+  {
+    "patient_load_ms": 1.04,
+    "lab_flags_ms": 101.01,
+    "summary_ms": 26762.7,
+    "extract_ms": 24338.02,
+    "retrieval_ms": 330.13,
+    "assessment_ms": 114406.03,
+    "total_ms": 166118.85
+  }
+]
