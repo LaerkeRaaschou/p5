@@ -9,7 +9,8 @@ import pandas as pd
 
 
 # Load data
-data_dir = Path(__file__).parent
+base_dir = Path(__file__).resolve().parent.parent
+data_dir = base_dir / "data"
 overview = pd.read_csv(data_dir / "cohort_overview.csv")
 
 with open(data_dir / "patients.jsonl", encoding="utf-8") as f:
@@ -232,7 +233,7 @@ for ax, trajectory in zip(axes, order):
     
 axes[0].set_ylabel("HbA1c (mmol/mol)")
 plt.tight_layout()
-plt.savefig(data_dir / "hba1c_improving_deteriorating.png", dpi=300)
+plt.savefig(base_dir / "data_analysis" / "hba1c_improving_deteriorating.png", dpi=300)
 plt.show()
 
 
@@ -261,5 +262,5 @@ axes[0].legend(handles=handles, frameon=False, loc="upper left")
 
 axes[0].set_ylabel("HbA1c (mmol/mol)")
 plt.tight_layout()
-plt.savefig(data_dir / "hba1c_other_trajectories.png", dpi=300)
+plt.savefig(base_dir / "data_analysis" / "hba1c_other_trajectories.png", dpi=300)
 plt.show()

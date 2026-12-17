@@ -1,10 +1,12 @@
 .DS_Store
 __pycache__/
 *.pyc
-.venv/
+*.venv/
 *.faiss
 *.npy
 *.sqlite3
 *.bin
 system/db/t2d/chroma
 system/db/t1d/chroma
+.vscode
+DanFeverRetrieval

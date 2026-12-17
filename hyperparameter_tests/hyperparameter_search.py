@@ -137,7 +137,7 @@ def plot_percentiles(pos, neg, thr=None, path=None):
     plt.show()
 
 def main():
-    base_dir = Path(__file__).resolve().parent
+    base_dir = Path(__file__).resolve().parent.parent
     local_dir = base_dir / "DanFeverRetrieval"   # where you ran `hf download --local-dir`
     data_dir = base_dir / "db" / "danfever"
 
@@ -168,6 +168,7 @@ def main():
     print("Corpus (chars):", text_length_stats([c.text for c in bm.chunks], unit="chars"))
     #print("Queries (words):", text_length_stats([qtext[q] for q in cohort]))
 
+    """
     data_dir = base_dir / "db" / "td1"
     bm = BM25(data_dir, Stemmer.Stemmer("danish"), "da")
     print("Corpus (words):", text_length_stats([c.text for c in bm.chunks]))
@@ -176,7 +177,7 @@ def main():
     bm = BM25(data_dir, Stemmer.Stemmer("danish"), "da")
     print("Corpus (words):", text_length_stats([c.text for c in bm.chunks]))
     print("Corpus (chars):", text_length_stats([c.text for c in bm.chunks], unit="chars"))    
-
+    
     base_dir = Path(__file__).resolve().parent
     plot_corpus_lengths({
         "DanFEVER": base_dir / "db" / "danfever",
@@ -203,11 +204,11 @@ def main():
     pos, neg = np.array(pos), np.array(neg)
     thr = np.percentile(pos, 5)
     plot_percentiles(pos, neg, thr=thr, path="dense_score_percentiles.png")
+    """    
         
-        
-    return
+    
 
-    depth = 100
+    depth = 50
     scores = {name: defaultdict(list) for name in ("bm25", "dense", "hybrid")}
 
     for n, qid in enumerate(cohort, 1):

@@ -29,20 +29,9 @@ def load_patients(path):
     return [json.loads(line) for line in text.splitlines() if line.strip()]
 
 
-def load_excluded_ids(path):
-    if path is None:
-        return set()
-    lines = Path(path).read_text(encoding="utf-8").splitlines()
-    return {line.strip() for line in lines if line.strip()}
-
-
-def extract_dates(patients, excluded_ids, note_types=None):
+def extract_dates(patients, note_types=None):
     dates = []
-    skipped = 0
     for patient in patients:
-        if patient.get("patient_id") in excluded_ids:
-            skipped += 1
-            continue
         for entry in patient.get("journal", []):
             if note_types and entry.get("note_type") not in note_types:
                 continue
@@ -53,7 +42,7 @@ def extract_dates(patients, excluded_ids, note_types=None):
                 dates.append(date.fromisoformat(raw[:10]))
             except ValueError:
                 print(f"Skipping unparseable date {raw!r} for {patient.get('patient_id')}")
-    return dates, skipped
+    return dates
 
 
 def bar_plot(counter, keys, labels, title, xlabel, out_file):
@@ -76,9 +65,7 @@ def bar_plot(counter, keys, labels, title, xlabel, out_file):
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--patients", default="/Users/laerkeraaschou/Documents/semester5/projekt/new_data/patients.jsonl")
-    parser.add_argument("--exclude", default="/Users/laerkeraaschou/Downloads/8_patient_error_test_set_split.txt",
-                        help="Text file with one patient ID per line to skip")
+    parser.add_argument("--patients", default="/Users/laerkeraaschou/Documents/semester5/projekt/code/data/dev_set.jsonl")
     parser.add_argument("--out", default="plots", help="Folder for the PNG files")
     parser.add_argument("--note-types", nargs="*", default=None,
                         help="Only count these note types (e.g. annual_review). Default: all")
@@ -86,11 +73,10 @@ def main():
     args = parser.parse_args()
 
     patients = load_patients(args.patients)
-    excluded = load_excluded_ids(args.exclude)
-    dates, skipped = extract_dates(patients, excluded, args.note_types)
+    dates = extract_dates(patients, args.note_types)
 
-    print(f"Patients in file: {len(patients)}, skipped (test split): {skipped}, "
-          f"used: {len(patients) - skipped}")
+    print(f"Patients in file: {len(patients)} "
+          f"used: {len(patients)}")
     print(f"Journal dates extracted: {len(dates)}")
     if not dates:
         return
