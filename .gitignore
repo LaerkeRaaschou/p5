@@ -6,7 +6,7 @@ __pycache__/
 *.npy
 *.sqlite3
 *.bin
+*.vscode
 system/db/t2d/chroma
 system/db/t1d/chroma
-.vscode
 DanFeverRetrieval
