@@ -32,7 +32,7 @@ def load_patients(path):
 def extract_dates(patients, note_types=None):
     dates = []
     for patient in patients:
-        for entry in patient.get("journal", []):
+        for entry in patient.get("notes", []):
             if note_types and entry.get("note_type") not in note_types:
                 continue
             raw = entry.get("date")
